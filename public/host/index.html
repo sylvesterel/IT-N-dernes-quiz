@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="da">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Julefrokost i produktion · storskærm</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/shared/theme.css">
+  <link rel="stylesheet" href="/host/host.css">
+  <link rel="stylesheet" href="/host/round2.css">
+  <script src="/vendor/gsap.min.js"></script>
+  <script src="/vendor/confetti.js"></script>
+  <script type="module" src="/host/host.js"></script>
+</head>
+<body>
+  <!-- Faste zoner i 1920×1080 (intet overlapper): #top 0–80 · #scene 96–880 (+ #lane til reaktioner i højre kant) · #badges 896–960 · #flow 972–1080 -->
+  <div id="stage">
+    <canvas id="snow" width="1920" height="1080"></canvas>
+    <div id="bg" aria-hidden="true"></div>
+    <header id="top">
+      <div id="brand">🎄 Julefrokost <span>i produktion</span></div>
+      <div id="roundLabel"></div>
+      <div id="toast"></div>
+    </header>
+    <main id="scene" class="scene"></main>
+    <div id="lane" aria-hidden="true"></div>
+    <section id="badges" hidden></section>
+    <footer id="flow"></footer>
+    <canvas id="confetti"></canvas>
+
+    <div id="ov-standings" class="overlay ov" hidden>
+      <h2>Stilling</h2>
+      <div id="ov-standings-chart" class="chartbox"></div>
+      <p class="ovhint">S lukker · B = Tableau-trick</p>
+    </div>
+    <div id="ov-players" class="overlay ov" hidden>
+      <h2>Spillere</h2>
+      <div id="ov-players-list"></div>
+      <p class="ovhint">Klik på et navn for at smide ud · K lukker</p>
+    </div>
+    <div id="ov-help" class="overlay ov" hidden>
+      <h2>Genveje</h2>
+      <dl class="keys">
+        <dt>Space / →</dt><dd>Næste trin</dd>
+        <dt>←</dt><dd>Ét trin tilbage</dd>
+        <dt>P</dt><dd>Pause timer</dd>
+        <dt>R</dt><dd>Genstart spørgsmål</dd>
+        <dt>S</dt><dd>Stilling</dd>
+        <dt>B</dt><dd>Tableau-trick på stillingen</dd>
+        <dt>1–5 så + / −</dt><dd>±100 point til hold</dd>
+        <dt>1–5 så C</dt><dd>Nulstil kaptajn</dd>
+        <dt>1–5 så X</dt><dd>Nulstil holdnavn (upassende navn)</dd>
+        <dt>K</dt><dd>Spillere (smid ud)</dd>
+        <dt>L</dt><dd>Lås / åbn lobby</dd>
+        <dt>N</dt><dd>Nyt join-link (QR)</dd>
+        <dt>M</dt><dd>Lydeffekter til/fra</dd>
+        <dt>F</dt><dd>Fuld skærm</dd>
+        <dt>H / Esc</dt><dd>Hjælp / luk</dd>
+      </dl>
+    </div>
+    <div id="conn" class="overlay">
+      <div id="conn-art"><div class="spinner"></div></div>
+      <h2 id="conn-title">Deploying julestemning…</h2>
+      <p id="conn-sub">Container starter…</p>
+    </div>
+  </div>
+</body>
+</html>

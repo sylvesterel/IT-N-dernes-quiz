@@ -1,0 +1,60 @@
+services:
+  quiz:
+    build: .
+    image: julequiz
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      HOST_BIND: 0.0.0.0   # inde i containeren; publiceres kun på 127.0.0.1
+      TRUST_CF: "1"        # spillerporten nås kun via cloudflared, så cf-connecting-ip er troværdig
+    user: "${QUIZ_UID:-1000}:${QUIZ_GID:-1000}"
+    ports:
+      - "127.0.0.1:3001:3001"   # kun storskærmen, kun localhost. Port 3000 publiceres ikke.
+    volumes:
+      - ./data:/app/data
+      - ./content:/app/content:ro
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    logging: &logging
+      options: { max-size: "10m", max-file: "3" }
+    pids_limit: 100
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3001/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+
+  # Quick Tunnel (standard): tilfældig https://….trycloudflare.com-adresse, intet domæne nødvendigt.
+  cloudflared:
+    profiles: [quick]
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    command: tunnel --no-autoupdate --metrics 0.0.0.0:2000 --url http://quiz:3000
+    depends_on: [quiz]
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 128m
+    logging: *logging
+    pids_limit: 100
+
+  # Navngivet tunnel på eget domæne (bruges når TUNNEL_TOKEN er sat i .env; se README).
+  cloudflared-named:
+    profiles: [named]
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:-}
+    depends_on: [quiz]
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 128m
+    pids_limit: 100
+    logging: *logging

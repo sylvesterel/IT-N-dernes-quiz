@@ -1,0 +1,13 @@
+node_modules/
+.env
+.env.*
+!.env.example
+data/
+.claude/
+.DS_Store
+*.pem
+*.key
+*.log
+
+# Private billeder (kun storskærmen; kopiér manuelt til serveren med scp)
+public/host/private/

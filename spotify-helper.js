@@ -1,0 +1,154 @@
+// Lokal Spotify-styring til macOS. Kører på den Mac, hvor Spotify-appen kører.
+// Bruger kun AppleScript mod Spotify-appen (ingen Spotify API, SDK eller embed), og quiz-appen kender intet til det.
+// Starter aldrig Spotify og henter den aldrig i front: under quizzen bruges kun play/pause/next/previous,
+// som ikke flytter fokus ("play track" gør, så den bruges kun af --learn før festen).
+//
+//   node spotify-helper.js --learn   én gang: gennemgår spillelisten lydløst og gemmer numrenes ID'er
+//   node spotify-helper.js           følger storskærmen: ny sang → afspil nummer N, stilling/intro/finale → pause
+//
+// Spillelisten tages fra SPOTIFY_PLAYLIST i .env (link eller spotify:playlist:…), eller --playlist <link>.
+// Storskærmen nås på --host (default http://localhost:3001, også via ssh -L).
+import { execFile } from "node:child_process";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { io } from "socket.io-client";
+
+const ROOT = path.dirname(fileURLToPath(import.meta.url));
+try { process.loadEnvFile(path.join(ROOT, ".env")); } catch {}
+const arg = (n, d) => { const i = process.argv.indexOf(`--${n}`); return i === -1 ? d : process.argv[i + 1] ?? true; };
+const HOST = arg("host", "http://localhost:3001");
+const CACHE = path.join(ROOT, "data", "spotify-tracks.json");
+
+const raw = String(arg("playlist", process.env.SPOTIFY_PLAYLIST || ""));
+const pid = raw.match(/playlist[:/]([A-Za-z0-9]{10,40})/)?.[1];
+if (!pid) { console.error("Mangler spilleliste: sæt SPOTIFY_PLAYLIST i .env eller giv --playlist <link>."); process.exit(1); }
+const PLAYLIST = `spotify:playlist:${pid}`;
+
+const osa = (script) => new Promise((res, rej) =>
+  execFile("osascript", ["-e", script], { timeout: 60_000 }, (e, out, err) => (e ? rej(new Error(err || e.message)) : res(out.trim()))));
+const tell = (body) => osa(`tell application "Spotify"\n${body}\nend tell`);
+// "application … is running" starter ikke appen; det gør "tell application" — så tjek altid først.
+const running = async () => (await osa('return application "Spotify" is running')) === "true";
+
+// ---------- --learn ----------
+if (arg("learn", false)) {
+  if (!(await running())) { console.error("Start Spotify-appen først (scriptet starter den ikke selv)."); process.exit(1); }
+  const quiz = JSON.parse(fs.readFileSync(path.join(ROOT, "content", "quiz.json"), "utf8"));
+  const n = quiz.rounds.reduce((a, r) => a + r.songs.length, 0);
+  console.log(`Lærer ${n} numre fra spillelisten (lyden er slået fra imens)…`);
+  const out = await tell(`
+    set shuffling to false
+    set repeating to false
+    set v to sound volume
+    set sound volume to 0
+    play track "${PLAYLIST}"
+    delay 2
+    set ids to ""
+    repeat ${n} times
+      set ids to ids & (id of current track) & linefeed
+      next track
+      delay 0.8
+    end repeat
+    play track (paragraph 1 of ids) in context "${PLAYLIST}"
+    delay 1
+    pause
+    set player position to 0
+    set sound volume to v
+    return ids`);
+  const ids = out.split("\n").map((s) => s.trim()).filter(Boolean);
+  const bad = ids.filter((id) => !/^spotify:track:[A-Za-z0-9]+$/.test(id));
+  if (ids.length !== n || bad.length || new Set(ids).size !== n) {
+    console.error(`Fik ${ids.length} numre (${new Set(ids).size} forskellige), forventede ${n}. Tjek at spillelisten har præcis ${n} numre i rækkefølge, og at shuffle er slået fra.`);
+    process.exit(1);
+  }
+  fs.mkdirSync(path.dirname(CACHE), { recursive: true });
+  fs.writeFileSync(CACHE, JSON.stringify({ playlist: PLAYLIST, ids }, null, 2));
+  console.log(`✓ ${n} numre gemt i data/spotify-tracks.json. Spotify står klar på nummer 1 (pause).`);
+  console.log("Start nu: node spotify-helper.js");
+  process.exit(0);
+}
+
+// ---------- følg storskærmen ----------
+let cache;
+try { cache = JSON.parse(fs.readFileSync(CACHE, "utf8")); } catch {}
+if (!cache || cache.playlist !== PLAYLIST) { console.error("Kør først: node spotify-helper.js --learn"); process.exit(1); }
+const ids = cache.ids;
+
+// Hvilket nummer (1-baseret) skal spille på dette trin? null = pause.
+function slot(s) {
+  const st = s?.step;
+  if (!st || s.ended) return null;
+  if (st.type !== "q") return null; // lobby, hold, intro, stilling, finale
+  const before = (s.flow || []).filter((f) => f.kind === "task" && f.round && f.round < st.round).length;
+  return before + st.song;
+}
+
+let want = null;        // nummer der skal spille nu (eller null)
+let lastWarn = null;    // sidste advarsel (skrives kun én gang)
+let busy = Promise.resolve();
+const run = (fn) => (busy = busy.then(fn).catch((e) => console.error("Spotify:", e.message.split("\n")[0])));
+
+async function apply(next) {
+  if (next === want) return;
+  const prev = want;
+  want = next;
+  if (!(await running())) return console.error("⚠️  Spotify kører ikke — start appen. Jeg starter den ikke selv.");
+  if (next == null) {
+    if (prev != null) { await tell("pause"); console.log("⏸  pause"); }
+    return;
+  }
+  if (!ids[next - 1]) return console.error(`Intet nummer ${next} i spillelisten`);
+  // Gå til nummer N i den aktuelle spilleliste med next/previous (lydløst), så Spotify aldrig kommer i front.
+  const list = ids.map((id) => `"${id}"`).join(", ");
+  const res = await tell(`
+    set ids to {${list}}
+    set v to sound volume
+    set sound volume to 0
+    try
+      repeat 40 times
+        set cur to id of current track
+        set k to 0
+        repeat with i from 1 to count of ids
+          if item i of ids is cur then set k to i
+        end repeat
+        if k is ${next} then exit repeat
+        if k is 0 then
+          next track -- ukendt nummer (fx tilføjet efter --learn): spring lydløst videre til et kendt
+        else if k < ${next} then
+          next track
+        else
+          set player position to 0
+          previous track
+        end if
+        delay 0.35
+      end repeat
+      set player position to 0
+      set sound volume to v
+      if id of current track is not item ${next} of ids then return "miss"
+      play
+      return "ok"
+    on error
+      set sound volume to v
+      return "udenfor"
+    end try`);
+  if (res === "ok") { lastWarn = null; return console.log(`▶  nummer ${next}`); } // aldrig titel: terminalen kan ses på projektoren
+  want = null; // prøv igen ved næste state
+  if (res === lastWarn) return; // skriv kun advarslen én gang
+  lastWarn = res;
+  console.error(res === "udenfor"
+    ? "⚠️  Spotify spiller ikke fra quiz-spillelisten. Dobbeltklik et nummer i spillelisten og sæt på pause (eller kør --learn igen)."
+    : `⚠️  Kunne ikke finde nummer ${next} — start det manuelt.`);
+}
+
+// Vagt: glider Spotify videre til næste nummer mens vi stadig er på samme sang, så pause.
+setInterval(() => run(async () => {
+  if (want == null || !(await running())) return;
+  const out = await tell(`if player state is playing then return id of current track\nreturn ""`);
+  if (out && out !== ids[want - 1]) { await tell("pause"); console.log(`⏸  nummer ${want} er slut, pauser`); }
+}), 2000);
+
+const sock = io(HOST, { extraHeaders: { origin: HOST }, transports: ["websocket"] });
+sock.on("connect", () => console.log(`Forbundet til storskærmen på ${HOST}. Ctrl+C stopper.`));
+sock.on("connect_error", (e) => console.error("Kan ikke nå storskærmen:", e.message));
+sock.on("state", (s) => run(() => apply(slot(s))));

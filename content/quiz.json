@@ -1,0 +1,340 @@
+{
+  "title": "Julefrokost i produktion",
+  "teams": [
+    {
+      "name": "The Containers",
+      "color": "#2496ed"
+    },
+    {
+      "name": "404 Julemand Not Found",
+      "color": "#e63946"
+    },
+    {
+      "name": "SWOT-nisserne",
+      "color": "#2bb673"
+    },
+    {
+      "name": "BPMN-banditterne",
+      "color": "#ffb703"
+    },
+    {
+      "name": "Port 8080",
+      "color": "#9b5de5"
+    }
+  ],
+  "rounds": [
+    {
+      "type": "music",
+      "title": "Hint fra semesteret",
+      "subtitle": "Gæt årstallet hurtigt. Hintet fra pensum giver svaret, men det koster tid at regne.",
+      "seconds": 45,
+      "hintAfterSeconds": 0,
+      "points": 400,
+      "speedBonus": 600,
+      "standingsEvery": 100,
+      "theme": "semester",
+      "songs": [
+        {
+          "artist": "De Nattergale",
+          "title": "It's Hard to Be a Nissemand",
+          "year": 1991,
+          "wrongYears": [
+            1987,
+            1989,
+            1993
+          ],
+          "universe": "swot",
+          "hint": {
+            "topic": "business",
+            "text": "Hvor mange byggeklodser har et Business Model Canvas? Gang med 10 og læg 1901 til.",
+            "source": "Forretningsdesign og -analytics/3. Business Model patterns, situationsanalyse og strategi.pdf, slide 6"
+          }
+        },
+        {
+          "artist": "Gasolin'",
+          "title": "Kvinde min",
+          "year": 1975,
+          "wrongYears": [
+            1971,
+            1973,
+            1977
+          ],
+          "universe": "docker",
+          "hint": {
+            "topic": "infra",
+            "text": "Hvilken port bruger HTTP som standard? 1895 + porten.",
+            "source": "EK_ITA_SWA_2026_fall/05._docker_compose/README.md, Part 3 (linje 81-83) og 04._networking/README.md (linje 46)"
+          }
+        },
+        {
+          "artist": "TV-2",
+          "title": "De første kærester på månen",
+          "year": 2005,
+          "wrongYears": [
+            2001,
+            2003,
+            2007
+          ],
+          "universe": "http",
+          "hint": {
+            "topic": "software",
+            "text": "Hvilken statuskode får du, når du kalder et API uden at være logget ind? 1604 + koden.",
+            "source": "EK_ITA_SWA_2026_fall/03._bash_and_http/README.md, Part 3 (linje 116)"
+          }
+        },
+        {
+          "artist": "Medina",
+          "title": "Kun for mig",
+          "year": 2008,
+          "wrongYears": [
+            2006,
+            2010,
+            2012
+          ],
+          "universe": "bpmn",
+          "hint": {
+            "topic": "business",
+            "text": "En XOR-gateway har flere udgående veje. Hvor mange af dem følger tokenet? 2007 + antallet.",
+            "source": "5. BPMN intro 1.pdf, slide 29 (exclusive gateway: præcis én vej vælges)"
+          }
+        },
+        {
+          "artist": "Laban",
+          "title": "Hvor ska' vi sove i nat?",
+          "year": 1982,
+          "wrongYears": [
+            1978,
+            1980,
+            1986
+          ],
+          "universe": "bmc",
+          "hint": {
+            "topic": "business",
+            "text": "Hvor mange felter har en Value Proposition Canvas i alt? 1976 + antallet.",
+            "source": "Forretningsdesign og -analytics/4. Value proposition canvas og BMC TO-BE.pdf, slide 3-4"
+          }
+        },
+        {
+          "artist": "Lukas Graham",
+          "title": "7 Years",
+          "year": 2015,
+          "wrongYears": [
+            2011,
+            2013,
+            2017
+          ],
+          "universe": "tows",
+          "hint": {
+            "topic": "business",
+            "text": "Hvor mange konkurrencekræfter er der i Porters model? 2010 + antallet.",
+            "source": "Business Model patterns…pdf, slide 7"
+          }
+        },
+        {
+          "artist": "Aqua",
+          "title": "Barbie Girl",
+          "year": 1997,
+          "wrongYears": [
+            1993,
+            1995,
+            1999
+          ],
+          "universe": "layers",
+          "hint": {
+            "topic": "software",
+            "text": "Et quality-attribute-scenarie har en fast form (source, stimulus …). Hvor mange dele? 1991 + antallet.",
+            "source": "EK_ITA_SWA_2026_fall/07._quality_attributes/README.md, Part 4 (l. 85): source → stimulus → environment → artefact → response → response measure"
+          }
+        },
+        {
+          "artist": "Brødrene Olsen",
+          "title": "Smuk som et stjerneskud",
+          "year": 2000,
+          "wrongYears": [
+            1996,
+            1998,
+            2002
+          ],
+          "universe": "regression",
+          "hint": {
+            "topic": "business",
+            "text": "Under hvilken p-værdi er et resultat statistisk signifikant? Gang med 100 og læg 1995 til.",
+            "source": "Datavisualisering 10 – Korrelationskoefficienten.pdf, slide 3"
+          }
+        }
+      ]
+    },
+    {
+      "type": "music",
+      "theme": "branco",
+      "title": "BRANCO SPEED-RUNDEN",
+      "subtitle": "Fire eksklusive afsløringer. Hurtigt svar = flest point.",
+      "seconds": 45,
+      "points": 300,
+      "speedBonus": 700,
+      "standingsEvery": 100,
+      "funFactNames": [
+        "BABA BUSINESS",
+        "BABA BUSINESS 2",
+        "BABA BUSINESS 2 (DELUXE)",
+        "BABA BUSINESS 3",
+        "BABA BUSINESS 3 (DELUXE)"
+      ],
+      "songs": [
+        {
+          "artist": "Branco",
+          "title": "Hundo",
+          "funFact": {
+            "text": "Hvad imponerede Branco ved porten til en villa i Grækenland?",
+            "correct": "At den svingede udad",
+            "wrong": [
+              "At den sagde \"velkommen hjem, chef\"",
+              "At den kun åbnede for folk i joggingsæt",
+              "At den var lavet af gamle guldplader"
+            ]
+          },
+          "universe": "funfact"
+        },
+        {
+          "artist": "Branco",
+          "title": "McQueen",
+          "funFact": {
+            "text": "Branco har kun læst to bøger i sit liv. Hvilke?",
+            "correct": "Koranen og lidt af \"Krigens kunst\"",
+            "wrong": [
+              "\"Rich Dad Poor Dad\" og IKEA-kataloget",
+              "Færdselsloven og \"Harry Potter\"",
+              "\"Ternet Ninja\" og \"Ternet Ninja 2\""
+            ]
+          },
+          "universe": "funfact"
+        },
+        {
+          "artist": "Branco",
+          "title": "LA ZONE",
+          "universe": "funfact",
+          "funFact": {
+            "text": "Omkring hvor mange biler kørte Branco afsted med til et show i Aarhus?",
+            "correct": "18",
+            "wrong": [
+              "7",
+              "35",
+              "50"
+            ]
+          }
+        },
+        {
+          "artist": "Branco",
+          "title": "Honey (I'm Home)",
+          "funFact": {
+            "text": "Branco ville stoppe med musikken. Hvad har han nu meldt ud?",
+            "correct": "\"Førtidspensionen er annulleret\"",
+            "wrong": [
+              "\"Efterlønnen var for kedelig\"",
+              "\"Kommunen sagde nej\"",
+              "\"Jeg skal være julemand i Fields\""
+            ]
+          },
+          "universe": "funfact"
+        },
+        {
+          "artist": "Branco",
+          "title": "Bando Bitch",
+          "funFact": {
+            "text": "I en af sine sange rapper Branco om, hvad han altid har med på date. Hvad?",
+            "correct": "En pistol",
+            "wrong": [
+              "En seddeltæller",
+              "En reservetelefon til reservetelefonen",
+              "En kvittering på sit ur"
+            ]
+          },
+          "universe": "funfact"
+        }
+      ],
+      "secret": true,
+      "funFactReadSeconds": 5,
+      "optionPresentSeconds": 2.5,
+      "speedCurve": 2
+    },
+    {
+      "type": "year",
+      "title": "GILLI-RUNDEN",
+      "subtitle": "Dansk Kulturarv i rapform",
+      "seconds": 20,
+      "minYear": 2010,
+      "maxYear": 2026,
+      "scoring": [
+        {
+          "maxDiff": 0,
+          "points": 1000
+        },
+        {
+          "maxDiff": 1,
+          "points": 500
+        },
+        {
+          "maxDiff": 2,
+          "points": 250
+        }
+      ],
+      "speedBonus": 300,
+      "bonusMaxDiff": 1,
+      "standingsEvery": 100,
+      "songs": [
+        {
+          "artist": "Gilli",
+          "title": "Tidligt op",
+          "year": 2016
+        },
+        {
+          "artist": "Gilli",
+          "title": "Knokler hårdt",
+          "year": 2014
+        },
+        {
+          "artist": "Gilli",
+          "title": "Vai amor",
+          "year": 2019
+        },
+        {
+          "artist": "Benny Jamz & Gilli",
+          "title": "Reposado",
+          "year": 2024
+        },
+        {
+          "artist": "Gilli",
+          "title": "Habibi Aiwa",
+          "year": 2017
+        },
+        {
+          "artist": "Gilli feat. Branco",
+          "title": "Tranquillo",
+          "year": 2018
+        },
+        {
+          "artist": "Gilli",
+          "title": "Små børn",
+          "year": 2012
+        },
+        {
+          "artist": "Gilli x Branco",
+          "title": "London Town",
+          "year": 2019
+        },
+        {
+          "artist": "Gilli",
+          "title": "Helwa",
+          "year": 2016
+        },
+        {
+          "artist": "Benny Jamz, Gilli & Kesi feat. B.O.C",
+          "title": "Ibiza",
+          "year": 2021
+        }
+      ],
+      "theme": "gilli",
+      "secret": true
+    }
+  ]
+}
