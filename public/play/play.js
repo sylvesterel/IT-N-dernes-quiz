@@ -259,7 +259,7 @@ function render() {
 
 function header() {
   const t = S.team;
-  if (!t) return [h("div", { class: "brand" }, "🎄 Julefrokost i produktion"), h("div", { class: "who" }, S.me.name)];
+  if (!t) return [h("div", { class: "brand" }, "🎄 Julefrokost i GBG-E212"), h("div", { class: "who" }, S.me.name)];
   return [
     h("div", { class: "chip" }, h("span", { class: "dot" }), h("span", { class: "name" }, t.name), S.me.isCaptain ? h("span", { class: "badge" }, "Kaptajn") : null),
     h("div", { class: "score" }, t.score.toLocaleString("da-DK"), h("small", {}, " p")),
@@ -349,7 +349,7 @@ function screenPage() {
       h("p", { class: "big" }, (t ? t.name : "") + " · " + (f.score ?? 0).toLocaleString("da-DK") + " point"),
       h("p", { class: "big" }, f.place === 1 ? "I er nu Senior Julearkitekter!" : "Det var en læringsoplevelse. Glædelig jul."));
   }
-  return h("section", { class: "screen center" }, h("p", {}, "Deploying julestemning…"));
+  return h("section", { class: "screen center" }, h("p", {}, "npm install julestemning…"));
 }
 
 function classifiedScreen() {
@@ -631,10 +631,10 @@ function joinScreen() {
   name.addEventListener("input", () => { draft.name = name.value; });
   return h("form", { class: "screen join center", onsubmit: (e) => { e.preventDefault(); join(); } },
     svg(CONTAINER, "boot"),
-    h("h1", {}, "Julefrokost i produktion 🎄"),
+    h("h1", {}, "Julefrokost i GBG-E212 🎄"),
     h("label", { for: "name", class: "lbl" }, "Hvad hedder du?"), name,
     joinErr ? h("p", { class: "err" }, joinErr) : null,
-    h("button", { type: "submit", class: "btn huge cta", disabled: joinBusy }, joinBusy ? "Deployer…" : "Deploy mig ind 🚀"));
+    h("button", { type: "submit", class: "btn huge cta", disabled: joinBusy }, joinBusy ? "Building…" : "Docker compose up --build"));
 }
 async function join() {
   if (joinBusy) return;
@@ -659,8 +659,8 @@ function kickedScreen() {
     joinKey ? h("button", { class: "btn huge", type: "button", onclick: () => { kicked = false; render(); } }, "Join igen") : null);
 }
 function connectingScreen() {
-  return h("section", { class: "screen center" }, svg(CONTAINER, "boot"), h("h1", {}, "Container starter…"),
-    h("p", { class: "dots" }, "Deploying julestemning", h("span", {}, "...")));
+  return h("section", { class: "screen center" }, svg(CONTAINER, "boot"), h("h1", {}, "npm install julestemning"),
+    h("p", { class: "dots" }, "Ignorerer 13 vulnerabilities", h("span", {}, "...")));
 }
 function notInvited() {
   return h("section", { class: "screen center" }, svg(NISSE), h("h1", {}, "Du er ikke inviteret 🎅"), h("p", {}, "Scan QR-koden på storskærmen."));

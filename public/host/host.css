@@ -74,7 +74,7 @@ body {
 .vlabel { fill: var(--red); }
 
 /* ── LOBBY ── */
-.lobby { display: grid; grid-template-columns: 600px 1fr; gap: 64px; align-items: center; }
+.lobby { display: grid; grid-template-columns: 600px 1fr; grid-template-rows: minmax(0, 1fr); gap: 64px; align-items: center; } /* rækken låst til scenen: mange navne må ikke skubbe QR-koden ned */
 .qrcol { display: flex; flex-direction: column; align-items: center; gap: 18px; }
 .qrbox { width: 540px; height: 540px; background: #fff; border-radius: 30px; padding: 24px; display: grid; place-items: center;
   box-shadow: 0 0 0 10px var(--red), 0 0 0 20px #fff, 0 0 0 30px var(--green); margin: 30px 0 22px; }
@@ -82,17 +82,15 @@ body {
 .qrwait { color: var(--night); text-align: center; font-size: 38px; font-weight: 700; }
 .qrwait small { display: block; font-size: 24px; color: #556; font-weight: 400; }
 .scan { font-size: 40px; font-weight: 700; }
-.url { font-family: var(--font-mono); font-weight: 700; font-size: 40px; color: var(--gold); text-align: center; max-width: 600px; overflow: hidden; white-space: nowrap; } /* skrumpes af fitText ved lange adresser */
 .lobbyright { height: 100%; display: flex; flex-direction: column; gap: 18px; padding: 30px 0; min-width: 0; }
 .deploy { font-size: 66px; line-height: 1.05; }
 .lmeta { display: flex; align-items: center; gap: 20px; }
 .count { font-size: 44px; font-weight: 700; }
 .lockpill { font-size: 28px; padding: 6px 18px; border-radius: 30px; background: #ffffff14; }
 .lockpill.locked { background: var(--red); color: #fff; }
-.names { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 16px; }
-.bauble { padding: 10px 26px; border-radius: 999px; font-size: 36px; font-weight: 700; color: #fff; max-width: 480px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+.names { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 16px; font-size: 36px; } /* fitText skrumper alle kugler, til navnene er der */
+.bauble { padding: .28em .72em; border-radius: 999px; font-size: 1em; font-weight: 700; color: #fff; max-width: 13.3em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   background: radial-gradient(circle at 30% 25%, #ffffff88 0, transparent 22%), var(--c); box-shadow: inset -6px -8px 14px #0005; text-shadow: 0 2px 4px #0007; }
-.names.many .bauble { font-size: 28px; padding: 8px 20px; }
 .bauble.off { filter: grayscale(.8) brightness(.6); }
 
 /* ── HOLD ── */
@@ -104,7 +102,7 @@ body {
   background: repeating-linear-gradient(90deg, #0000 0 22px, #0002 22px 26px), var(--c); border: 4px solid #0004; }
 .that { position: absolute; top: -40px; left: 6px; width: 76px; transform: rotate(-12deg); }
 .tname { font-size: 32px; font-weight: 700; text-align: center; text-shadow: 0 3px 5px #0008; height: 84px; display: grid; place-items: center; line-height: 1.05;
-  overflow: hidden; overflow-wrap: anywhere; }
+  overflow: hidden; } /* fitText: skrumper i stedet for at knække ord eller skære 3. linje af */
 .tname.draft { opacity: .6; font-style: italic; }
 .tmembers { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; gap: 8px; }
 .chip { background: #fff; color: var(--night); font-size: 26px; font-weight: 600; border-radius: 10px; padding: 4px 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: none; }
@@ -140,7 +138,7 @@ body {
 .stitle { font-size: 64px; }
 .standings .sub, .autost .sub { max-width: 1600px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .standings .sub { font-size: 28px; margin-bottom: 18px; }
-.chartbox { position: relative; width: 1600px; height: 640px; overflow: hidden; flex: none; }
+.chartbox { position: relative; width: 1600px; height: 640px; overflow: hidden; flex: 0 1 640px; min-height: 0; } /* skrumper (SVG skaleres med) hvis titel/undertitel tager mere plads */
 .tchart { font-family: var(--font-fun); color: var(--ink); }
 .tchart svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .tchart .tc-type { position: absolute; left: 0; top: 0; font: 600 22px/30px var(--font-mono); color: var(--muted); letter-spacing: .04em; }
@@ -171,16 +169,16 @@ body {
 .awtop { display: flex; align-items: stretch; }
 .awtag { background: #c0392b; color: #fff; font: 900 34px var(--font-fun); letter-spacing: .12em; padding: 6px 20px; }
 .awhead { background: #fff; color: #111; font: 700 40px var(--font-fun); padding: 4px 24px; }
-.awrow { display: flex; gap: 30px; justify-content: center; }
-.awcard { width: 520px; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 22px 26px; border-radius: 18px;
+.awrow { display: flex; gap: 30px; justify-content: center; max-width: 100%; padding: 0 24px; } /* uafgjort med 4–5 vindere: kortene skrumper i stedet for at stikke ud */
+.awcard { width: 520px; flex: 0 1 520px; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 22px 26px; border-radius: 18px;
   background: linear-gradient(160deg, #2a1d05, #120c02); border: 5px solid #ffd166; box-shadow: 0 0 50px #ffd16655; }
 .awicon { font-size: 72px; line-height: 1; height: 100px; display: grid; place-items: center; white-space: nowrap; }
 .awicon.car { width: 220px; }
 .awicon.car svg { width: 100%; height: auto; display: block; }
 .awgot { font: 700 32px var(--font-fun); color: #fff; text-align: center; }
 .awname { width: 100%; height: 150px; display: flex; align-items: center; justify-content: center; text-align: center; font: 900 64px/1.1 var(--font-fun);
-  color: #ffd166; text-shadow: 0 0 20px #ffd16688; overflow: hidden; overflow-wrap: anywhere; }
-.awcount { font: 700 30px var(--font-mono); color: #7dffb5; }
+  color: #ffd166; text-shadow: 0 0 20px #ffd16688; overflow: hidden; } /* fitText skrumper til det længste ord kan være der */
+.awcount { font: 700 30px var(--font-mono); color: #7dffb5; text-align: center; }
 .awtitle { font: 900 76px var(--font-fun); color: #fff; }
 .awsub { font: italic 400 34px var(--font-museum); color: var(--muted); }
 
@@ -194,7 +192,7 @@ body {
 .mval { font: 700 40px var(--font-mono); height: 48px; font-variant-numeric: tabular-nums; }
 .tube { position: relative; flex: 1; width: 120px; border-radius: 60px; background: #ffffff12; border: 5px solid #ffffff40; overflow: hidden; }
 .fill { position: absolute; left: 0; right: 0; bottom: 0; height: 0; background: linear-gradient(0deg, var(--c), color-mix(in srgb, var(--c) 60%, #fff)); box-shadow: 0 0 30px var(--c); }
-.mname { height: 96px; width: 220px; font-size: 26px; font-weight: 700; text-align: center; line-height: 1.15; overflow: hidden; overflow-wrap: anywhere; }
+.mname { height: 96px; width: 220px; font-size: 26px; font-weight: 700; text-align: center; line-height: 1.15; overflow: hidden; } /* fitText */
 .meter.stopped { opacity: .35; filter: grayscale(.7); }
 .meters.fight .meter:not(.stopped) .tube { animation: fight .18s infinite alternate; }
 @keyframes fight { from { transform: translateX(-4px) rotate(-1deg); } to { transform: translateX(4px) rotate(1deg); } }
@@ -218,10 +216,10 @@ body {
 .frest { font-size: 26px; color: var(--muted); margin-top: 6px; max-width: 1600px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* ── diverse ── */
-.ended, .waiting { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 16px; }
-.ended h1 { font-size: 110px; }
+.scene.ended, .scene.waiting { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 16px; }
+.scene.ended h1 { font-size: 110px; }
 .bigicon { font-size: 160px; }
-.waiting h1 { font-size: 60px; }
+.scene.waiting h1 { font-size: 60px; } /* kun scenerne: .tcap.waiting må ikke blive flex (så forsvinder ellipsen) */
 
 /* ── overlays (dækker alt bevidst; indhold får eget område) ── */
 .overlay { position: absolute; inset: 0; z-index: 70; background: #050d1df5; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; padding: 60px; }
@@ -283,7 +281,7 @@ body {
 .oyear { font-size: 84px; font-weight: 700; line-height: 1; text-align: center; }
 .odots { display: flex; gap: 8px; justify-content: center; min-height: 26px; }
 .tdot { width: 26px; height: 26px; border-radius: 50%; background: var(--c); border: 3px solid #fff; flex: none; }
-.opt.ok { box-shadow: 0 0 0 6px var(--gold), 0 0 40px var(--gold); z-index: 2; }
+.opt.ok { box-shadow: inset 0 0 0 6px var(--gold), inset 0 0 40px #ffd16688; z-index: 2; } /* ringen inde i kortet: kort ved scenens kant må ikke få den skåret af */
 .opt.dim { opacity: .35 !important; filter: grayscale(.6); }
 
 /* hint */

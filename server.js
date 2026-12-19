@@ -243,10 +243,7 @@ pio.on('connection', (s) => {
   s.emit('state', game.playerView(t));
 });
 
-const hostView = () => {
-  const b = baseUrl();
-  return { ...game.hostView(), joinUrl: joinUrl(), shortUrl: b ? b.replace(/^https?:\/\//, '') : null };
-};
+const hostView = () => ({ ...game.hostView(), joinUrl: joinUrl() });
 hio.on('connection', (s) => {
   s.emit('state', hostView());
   s.on('cmd', (c) => { try { game.cmd(c); } catch (e) { console.error('cmd', c, e); } });

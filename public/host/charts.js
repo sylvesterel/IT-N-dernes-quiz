@@ -336,8 +336,8 @@ function legendBox(svg, D, x, valueOf) {
 
 function donut(svg, D, o, A) {
   const total = D.sorted.reduce((a, t) => a + Math.max(0, D.cur[t.id]), 0);
-  const legend = legendBox(svg, D, 1080, (t) => (total ? Math.round((Math.max(0, D.cur[t.id]) / total) * 100) + " %" : "0 %") + " · " + fmt(D.cur[t.id]));
-  const cx = 540, cy = PT + 250, R = 240, r = 140;
+  const legend = legendBox(svg, D, 920, (t) => (total ? Math.round((Math.max(0, D.cur[t.id]) / total) * 100) + " %" : "0 %") + " · " + fmt(D.cur[t.id]));
+  const cx = 560, cy = PT + 250, R = 240, r = 140; // donut + forklaring (x 920) centreret som én gruppe
   const g = S("g", { class: "tilt" });
   svg.append(g);
   const arcs = [];
@@ -357,7 +357,7 @@ function donut(svg, D, o, A) {
   });
   g.append(S("text", { x: cx, y: cy - 6, class: "axt", "text-anchor": "middle" }, "I ALT"));
   g.append(S("text", { x: cx, y: cy + 36, class: "val", "text-anchor": "middle" }, fmt(total)));
-  svg.append(S("text", { x: 1080, y: H - 4, class: "note" }, "En Tableau-konsulent har forladt chatten"));
+  svg.append(S("text", { x: 920, y: H - 4, class: "note" }, "En Tableau-konsulent har forladt chatten"));
   if (o.cheat) g.style.transform = "perspective(900px) rotateX(58deg) scale(1.15)";
   A(() => gsap.from(arcs, { opacity: 0, scale: 0.6, svgOrigin: `${cx} ${cy}`, duration: 0.7, stagger: 0.1, ease: "back.out(1.5)" }));
 }

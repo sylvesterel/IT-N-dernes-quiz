@@ -63,7 +63,7 @@ function awardLayer(sc, root, app, a, winners, onDone) {
   if (a.subtitle) L.append(el("div", "awsub", a.subtitle));
   root.append(L);
   root.classList.add("awarding");
-  for (const c of cards) fitText(c.nm, winners.length > 2 ? 48 : 64, 28);
+  for (const c of cards) fitText(c.nm, winners.length > 2 ? 48 : 64, 20); // 5 vindere + "Kirstens Forretningsmodeller" kræver ned til ~22 px
   app.sfx.play("drumroll", 1.6);
   sc.anim(() => {
     const tl = gsap.timeline({ onComplete: () => { root.classList.remove("awarding"); L.remove(); onDone(); } });
@@ -93,36 +93,33 @@ function lobby(s, root, app) {
   wait.append(el("div", "spinner"), el("div", null, "Container starter…"), el("small", null, "venter på tunnel-adressen"));
   qrbox.append(img, wait);
   const left = el("div", "qrcol");
-  const url = el("div", "url");
-  left.append(qrbox, el("div", "scan", "📱 Scan og join festen"), url);
+  left.append(qrbox, el("div", "scan", "📱 Scan og join festen"));
 
   const right = el("div", "lobbyright");
   const h = el("h1", "deploy", "git push --force julestemning…");
   const meta = el("div", "lmeta");
   const count = el("div", "count");
   const lock = el("div", "lockpill");
-  meta.append(count, lock);
+  const teams = el("div", "lockpill");
+  meta.append(count, teams, lock);
   const names = el("div", "names");
   right.append(h, meta, names);
   root.append(left, right);
 
   const nodes = new Map();
   let lastUrl;
-  const fitUrl = () => url.isConnected && fitText(url, 40, 20); // lange tunneladresser skrumpes, så hele adressen kan læses
   function update(s, prev) {
     if (s.joinUrl !== lastUrl) {
       lastUrl = s.joinUrl;
       img.hidden = !s.joinUrl;
       wait.hidden = !!s.joinUrl;
       if (s.joinUrl) img.src = "/qr.svg?u=" + encodeURIComponent(s.joinUrl);
-      url.textContent = s.shortUrl || "";
-      fitUrl();
     }
     const n = s.players.length;
     count.textContent = n === 0 ? "Venter på de første NPC'er…" : `${n} ${n === 1 ? "nisse" : "nisser"} online`;
     lock.textContent = s.lobbyLocked ? "🔒 Låst" : "🔓 Åben";
+    teams.textContent = `👥 ${s.teamsPlanned ?? "?"} hold${s.teamsChosen ? "" : " (auto)"} · tast 2–${s.teamsMax ?? 5}`;
     lock.classList.toggle("locked", !!s.lobbyLocked);
-    names.classList.toggle("many", n > 32);
     const ids = new Set(s.players.map((p) => p.id));
     for (const [id, node] of nodes) {
       if (ids.has(id)) continue;
@@ -143,9 +140,9 @@ function lobby(s, root, app) {
       }
       node.classList.toggle("off", !p.connected);
     }
+    fitText(names, 36, 18); // mange/lange navne: alle kugler skrumper, så ingen række skæres af
   }
   update(s, null);
-  document.fonts?.ready.then(fitUrl); // mål igen med den rigtige font
   sc.anim(() => gsap.from(qrbox, { scale: 0.6, opacity: 0, duration: 0.6, ease: "back.out(1.6)" }));
   return { update, destroy: sc.destroy };
 }
@@ -194,7 +191,7 @@ function teamBoard(s, root, app, capMode) {
       }
       for (const [id, chip] of c.chips) chip.classList.toggle("captain", capMode && id === t.captainId);
       // Holdnavnet er brugerdata (valgt af kaptajnen): kun textContent.
-      if (c.name.textContent !== t.name) c.name.textContent = t.name;
+      if (c.name.textContent !== t.name) { c.name.textContent = t.name; fitText(c.name, 32, 20); } // standardnavne kan være op til ~28 tegn
       c.name.classList.toggle("draft", !t.nameChosen);
       c.cap.textContent = !t.captainName ? "📱 Venter på kaptajn…" : !t.nameChosen ? `👑 ${t.captainName} · ✏️ vælger navn…` : `👑 Kaptajn: ${t.captainName}`;
       c.cap.classList.toggle("waiting", !t.captainName || !t.nameChosen);
@@ -209,7 +206,7 @@ function teamBoard(s, root, app, capMode) {
     app.sfx.play("ding");
     sc.anim(() => gsap.timeline()
       .fromTo(node(c), { scale: 0.4, rotation: -8 }, { scale: 1, rotation: 0, duration: 0.8, ease: "elastic.out(1,0.4)" })
-      .fromTo(c.card, { boxShadow: "0 0 0 0 #ffd166" }, { boxShadow: "0 0 0 14px #ffd16600", duration: 0.9 }, 0));
+      .fromTo(c.card, { boxShadow: "inset 0 0 0 0 #ffd166" }, { boxShadow: "inset 0 0 0 14px #ffd16600", duration: 0.9 }, 0)); // inset: yderkortene står helt ude ved scenens kant
   };
 
   const fresh = update(s, null, false);
@@ -392,6 +389,7 @@ function final(s, root, app) {
   if (rest) stack.append(el("div", "frest", rest));
   const flash = el("div", "flash"); // vinder-blitz (dekoration, ingen tekst)
   root.append(baro, stack, flash);
+  for (const n of row.querySelectorAll(".mname")) fitText(n, 26, 16); // lange holdnavne skrumper hellere end at knække midt i ordet
 
   const T = 9; // sekunder op ad barometeret
   app.snow(true);

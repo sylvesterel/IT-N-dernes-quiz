@@ -396,6 +396,7 @@ addEventListener("keydown", (e) => {
   else if (k === "n" || k === "N") { if (confirm("Lav nyt join-link? Gamle QR-links holder op med at virke (spillere der er med, beholder pladsen).")) { cmd({ type: "rotateKey" }); toast("🔑 Nyt join-link"); } }
   else if (k === "l" || k === "L") { cmd({ type: "toggleLock" }); toast(S?.lobbyLocked ? "🔓 Åbner lobbyen" : "🔒 Låser lobbyen"); }
   else if (k === "b" || k === "B") { try { if (!$("ov-standings").hidden) ovChart?.joke?.(); else if (autoChart) autoChart.joke?.(); else cur?.joke?.(); } catch (e) { console.error(e); } }
+  else if (/^[1-9]$/.test(k) && S?.step?.type === "lobby") { if (Number(k) >= 2 && Number(k) <= (S.teamsMax || 5)) cmd({ type: "setTeams", n: Number(k) }); }
   else if (/^[1-5]$/.test(k)) selectTeam(Number(k) - 1);
   else if ((k === "+" || k === "=" || k === "-" || k === "_") && selTeam != null) {
     const delta = k === "-" || k === "_" ? -100 : 100;

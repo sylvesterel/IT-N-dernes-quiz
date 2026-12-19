@@ -13,7 +13,7 @@ Live-quiz til julefrokosten på IT-Arkitektur, 3. semester. Storskærmen kører 
 |---|---|---|
 | 1. Hint fra semesteret | 8 danske klassikere. Gæt året (4 muligheder). Hint fra pensum står på storskærmen (et regnestykke, der giver året). 400 + op til 600 for fart. | 45 s |
 | 2. Hemmelig: Branco speed-runden | 5 fun facts (BABA BUSINESS, 2, 2 DELUXE, 3 og 3 DELUXE). Spørgsmålet alene i 5 s, svarene præsenteres ét ad gangen, så 45 s til at svare. 300 + op til 700, falder hurtigst i starten. | 45 s |
-| 3. Hemmelig: Gilli-runden | 10 Gilli-sange. Kaptajnen taster hele årstallet. 1000/500/250 for præcist/±1/±2 år, fart op til 300 inden for ±1. Ingen svar giver et automatisk svar helt ved siden af. | 20 s |
+| 3. Hemmelig: Gilli-runden | 10 Gilli-sange. Kaptajnen taster hele årstallet. 1000/500/250 for præcist/±1/±2 år, fart op til 300 inden for ±1. Ingen svar giver et automatisk svar helt ved siden af. | 15 s |
 
 Runde 2 og 3 er hemmelige: de vises som "???" i fremdriften og nævnes ingen steder, før deres intro afslører dem.
 
@@ -113,6 +113,7 @@ Ret `content/quiz.json` og kør `docker compose restart quiz`. Koden skal ikke r
 | `1`–`5` og så `+` / `-` | Vælg hold og justér med ±100 point |
 | `1`–`5` og så `C` | Nulstil holdets kaptajn |
 | `K` | Spilleroversigt. Klik på et navn for at smide spilleren ud. |
+| `2`–`5` (i lobbyen) | Vælg antal hold, før de deles. Uden valg: ét hold pr. 2 spillere (højst 5). |
 | `L` | Lås lobbyen op eller i (sene gæster kommer på det mindste hold) |
 | `N` | Nyt join-link. Gamle QR-links holder op med at virke, men dem, der allerede er med, beholder pladsen. Brug det, hvis nogen fylder lobbyen med falske spillere. |
 | `M` | Lydeffekter til/fra |
@@ -123,7 +124,7 @@ Pas på:
 - `←` på holdskærmen går tilbage til lobbyen. Næste `Space` deler så holdene **forfra**.
 - Svar kan ikke sendes, mens timeren er sat på pause.
 
-Spørgsmål lukker og afslører automatisk, når tiden er gået (45 s i runde 1, 20 s i runde 2 og 3), eller med det samme, når alle hold har svaret. Næste sang starter først, når du trykker. Virker det automatiske ikke, kan du altid selv gå frem og tilbage.
+Spørgsmål lukker og afslører automatisk, når tiden er gået (45 s i runde 1, 45 s i runde 2 og 15 s i runde 3), eller med det samme, når alle hold har svaret. Næste sang starter først, når du trykker. Virker det automatiske ikke, kan du altid selv gå frem og tilbage.
 
 ### Hvis noget går galt
 

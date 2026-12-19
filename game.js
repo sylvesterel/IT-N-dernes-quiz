@@ -42,9 +42,10 @@ function buildSteps(quiz) {
         // Specielt indslag: først spørgsmålet alene, svarene først efter optionsAfterMs (første gang med intro).
         const ffIndex = r.songs.slice(0, si + 1).filter((x) => x.funFact).length;
         const ffCount = r.songs.filter((x) => x.funFact).length;
-        // Fun fact: sangen spiller stadig, men spørgsmålet er en sladder-fun-fact. Svarene blandes deterministisk pr. sang.
+        // Fun fact: sangen spiller stadig, men spørgsmålet er en sladder-fun-fact. correctAt (0–3) i quiz.json styrer,
+        // hvor det rigtige svar står; ellers blandes svarene deterministisk pr. sang.
         const f = s.funFact;
-        const opts = seededShuffle([f.correct, ...f.wrong], `r${round}s${song}`);
+        const opts = Number.isInteger(f.correctAt) ? f.wrong.toSpliced(f.correctAt, 0, f.correct) : seededShuffle([f.correct, ...f.wrong], `r${round}s${song}`);
         addQ({ id: `r${round}s${song}`, kind: 'main', universe: 'funfact', text: f.text, options: opts,
           optionLabels: ['A', 'B', 'C', 'D'], correctIndex: opts.indexOf(f.correct), year: s.year, answerText: f.correct,
           hint: null, hintAfterMs: 0,
@@ -108,7 +109,7 @@ export function createGame({ quiz, dataDir, maxPlayers = 40, onChange = () => {}
   fs.mkdirSync(dataDir, { recursive: true });
 
   const VERSION = 8; // 8: fem Branco-indslag
-  const fresh = () => ({ version: VERSION, joinToken: rid(16), step: 0, lobbyLocked: false, teamCount: 0, players: {}, captains: {},
+  const fresh = () => ({ version: VERSION, joinToken: rid(16), step: 0, lobbyLocked: false, teamCount: 0, wantTeams: null, players: {}, captains: {},
     teamNames: {}, answers: {}, timer: null, adjustments: {} });
   let state = fresh();
   if (fs.existsSync(file)) {
@@ -190,7 +191,7 @@ export function createGame({ quiz, dataDir, maxPlayers = 40, onChange = () => {}
 
   function splitTeams() {
     const ps = shuffle(Object.values(state.players));
-    const k = Math.max(1, Math.min(5, quiz.teams.length, Math.floor(ps.length / 2)));
+    const k = plannedTeams(ps.length);
     ps.forEach((p, i) => { p.teamId = i % k; }); // round-robin: størrelser afviger højst med 1
     state.teamCount = k;
     state.captains = {};
@@ -198,6 +199,9 @@ export function createGame({ quiz, dataDir, maxPlayers = 40, onChange = () => {}
     state.namesFrozen = false;
     state.lobbyLocked = true;
   }
+
+  // Værten vælger antal hold i lobbyen (wantTeams); ellers ét hold pr. 2 spillere. Aldrig flere hold end spillere.
+  const plannedTeams = (n) => Math.max(1, Math.min(quiz.teams.length, n, state.wantTeams ?? Math.floor(n / 2)));
 
   function smallestTeam() {
     // Tomme hold (alle smidt ud) springes over, så en sen gæst ikke arver et forladt holds point.
@@ -366,6 +370,7 @@ export function createGame({ quiz, dataDir, maxPlayers = 40, onChange = () => {}
       flowIndex: flow.findIndex((n) => st.i >= n.from && st.i <= n.to),
       stepMs: Date.now() - (state.stepAt || Date.now()),
       lobbyLocked: state.lobbyLocked,
+      teamsPlanned: plannedTeams(Object.keys(state.players).length), teamsChosen: state.wantTeams != null, teamsMax: quiz.teams.length,
       players: Object.values(state.players).map((p) => ({ id: p.id, name: p.name, teamId: p.teamId, connected: (conn[p.id] || 0) > 0 })),
       teams: tv,
       history: history(),
@@ -503,6 +508,10 @@ export function createGame({ quiz, dataDir, maxPlayers = 40, onChange = () => {}
     switch (c.type) {
       case 'next':
         return enter(state.step + 1);
+      case 'setTeams': // kun i lobbyen: antal hold, før de deles
+        if (st.type !== 'lobby' || !Number.isInteger(c.n) || c.n < 2 || c.n > quiz.teams.length) return;
+        state.wantTeams = c.n;
+        return changed();
       case 'back': {
         // Fra et spørgsmål: gå til trinnet FØR spørgsmålet (et afsløret spørgsmål kan ikke genåbnes for svar).
         const i = st.type === 'q' ? qById[st.qid].first - 1 : state.step - 1;

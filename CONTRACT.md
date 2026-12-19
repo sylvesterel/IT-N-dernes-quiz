@@ -208,12 +208,12 @@ Holdnavn: kaptajnen vælger det (POST /api/teamname) under hold-trinnet, indtil 
 {
   ended: false,
   joinUrl: "https://xxx.trycloudflare.com/?k=..." | null,   // null hvis endnu ingen tunnel/PUBLIC_URL
-  shortUrl: "xxx.trycloudflare.com" | null,
   step: { i, type, round, song, qid, sub },
   stepCount: 123,
   flow: [ { kind: "start"|"task"|"gateway"|"end", label: "Sang 3", round: 1|2|null, from: stepIdx, to: stepIdx } ],
   flowIndex: 4,                       // index i flow for nuværende step
   lobbyLocked: true,
+  teamsPlanned: 4, teamsChosen: false, teamsMax: 5,   // antal hold ved næste deling; værten vælger med cmd { type: "setTeams", n: 2..teamsMax } i lobbyen
   players: [ { id, name, teamId: 0..4|null, connected: true } ],   // ingen vurderinger
   teams: [ { id, name, nameChosen, color, captainId|null, captainName|null, memberIds: [...], score } ],
   history: [ { label: "Sang 1", scores: { "0": 300, "1": 0, ... } } ],   // kumulativ efter hver afsløret sang
