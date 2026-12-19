@@ -126,6 +126,24 @@ function slot(s) {
   return OFF + before + st.song;
 }
 
+// Lydstyrke: ventemusik og afsløringer (point/stilling på skærmen) på halv styrke (--duck), ellers fuld.
+// "Fuld" = Spotifys lydstyrke lige før der skrues ned, så værten selv stiller niveauet i Spotify.
+const DUCK = Number(arg("duck", 0.5));
+const levelOf = (s) => (["lobby", "teams", "captains"].includes(s?.step?.type) || (s?.step?.type === "q" && s.step.sub === "revealed") ? DUCK : 1);
+let level = 1, fullVol = null;
+async function setLevel(l) {
+  if (l === level || !(await running())) return;
+  const cur = Number(await tell("return sound volume"));
+  if (level === 1) fullVol = cur;
+  const target = Math.round((fullVol ?? cur) * l);
+  level = l;
+  await tell(`set a to sound volume
+    repeat with i from 1 to 6
+      set sound volume to (round (a + (${target} - a) * i / 6))
+      delay 0.1
+    end repeat`); // ~0,6 s blød overgang
+}
+
 let want = null;        // nummer der skal spille nu (eller null)
 let lastWarn = null;    // sidste advarsel (skrives kun én gang)
 let busy = Promise.resolve();
@@ -214,4 +232,9 @@ const access = cid && csec ? { "CF-Access-Client-Id": cid, "CF-Access-Client-Sec
 const sock = io(HOST, { extraHeaders: { origin: HOST, ...access }, transports: ["websocket"] });
 sock.on("connect", () => console.log(`Forbundet til storskærmen på ${HOST}. Ctrl+C stopper.`));
 sock.on("connect_error", (e) => console.error("Kan ikke nå storskærmen:", e.message));
-sock.on("state", (s) => { lastState = { stepMs: s.stepMs ?? 0, at: Date.now(), teams: s.final?.podium?.length ?? s.teams?.length ?? 3 }; run(() => apply(slot(s))); });
+sock.on("state", (s) => {
+  lastState = { stepMs: s.stepMs ?? 0, at: Date.now(), teams: s.final?.podium?.length ?? s.teams?.length ?? 3 };
+  const n = slot(s), l = levelOf(s);
+  // Ned: skru ned før skift (ventemusik starter aldrig højt). Op: skift først, så toner den nye sang op.
+  run(async () => { if (l < level) { await setLevel(l); await apply(n); } else { await apply(n); await setLevel(l); } });
+});
