@@ -60,8 +60,8 @@ function page(res, f, status = 200) {
 const ENDED_OK = /^\/(shared|fonts|play|vendor)\//;
 const originHost = (o) => { try { return new URL(o).host; } catch { return null; } };
 
-// Egne JS/CSS: altid tjek for ny version (Cloudflare overskriver max-age=0 til 4 timer, men respekterer no-cache).
-const APP_STATIC = { index: false, dotfiles: 'ignore', cacheControl: false, setHeaders: (res) => res.set('Cache-Control', 'no-cache') };
+// Egne JS/CSS: aldrig cache. Cloudflare-zonens Browser Cache TTL overskriver max-age=0 og no-cache til 4 timer; kun no-store respekteres.
+const APP_STATIC = { index: false, dotfiles: 'ignore', cacheControl: false, setHeaders: (res) => res.set('Cache-Control', 'no-store') };
 function baseApp() {
   const app = express();
   app.disable('x-powered-by');
