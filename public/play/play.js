@@ -70,6 +70,9 @@ let stepStart = Date.now(); // lokal tid hvor det aktuelle trin startede (fra se
 const REVEAL_MS = 3400;
 let revealUntil = 0, introAnim = true;
 let finalAt = 0, confettiDone = false, reactUntil = 0, lastSig = "";
+// Storskærmens finale (scenes.js final()): podiet falder ind 3. → 2. → 1., og nr. 1 lander ≈ 12,25 + 0,8 × pladser (højst 3) s
+// efter finalens start (målt: 2 hold ≈ 14 s, 3+ hold ≈ 14,6 s). Telefonen afslører placeringen først dér — samme tal som spotify-helper.js.
+const placeMs = () => 12250 + 800 * Math.min(3, Math.max(1, S?.final?.teamCount ?? S?.team?.teamCount ?? 3));
 let socket = null, pollT = null, bannerT = null, hiddenAt = 0, refreshing = false, fx = null;
 
 // ---- små hjælpere
@@ -169,7 +172,7 @@ function apply(st) {
   }
   if (st.step.type === "captains" && S?.step.type !== "captains") buzz([80, 50, 80]); // folk skal kigge på telefonen
   if (st.stepMs != null) stepStart = now - st.stepMs; else if (S?.step.i !== st.step.i) stepStart = now;
-  if (st.step.type === "final") { if (!finalAt) { finalAt = now; setTimeout(render, 8100); setTimeout(render, 13100); } }
+  if (st.step.type === "final") { if (!finalAt) { finalAt = stepStart; for (const ms of [8000, placeMs()]) setTimeout(render, Math.max(0, finalAt + ms - now) + 100); } }
   else { finalAt = 0; confettiDone = false; }
   S = st;
   render();
@@ -241,7 +244,7 @@ function isR2() {
 }
 const rerender = () => { lastSig = ""; render(); };
 function render() {
-  const finalReady = finalAt ? [8000, 13000].filter((ms) => Date.now() - finalAt >= ms).length : 0; // 0 trommer, 1 kåring, 2 placering
+  const finalReady = finalAt ? [8000, placeMs()].filter((ms) => Date.now() - finalAt >= ms).length : 0; // 0 trommer, 1 kåring, 2 placering
   const sig = JSON.stringify([S, kicked, ended, joinErr, joinBusy, finalReady, Date.now() < revealUntil,
     S && digits[S.liveQid], S && sending[S.liveQid], Date.now() < reactUntil, S && S.step.type === "intro" && hackT() < HACK_MS], (k, v) => (k === "remainingMs" || k === "serverNow" || k === "optionsInMs" || k === "stepMs" ? undefined : v));
   if (sig === lastSig) return;
@@ -343,10 +346,10 @@ function screenPage() {
       reactBar());
   }
   if (st.type === "final") {
-    if (!finalAt || Date.now() - finalAt < 8000) {
+    if (!finalAt || Date.now() - finalAt < (S.award?.mine ? 8000 : placeMs())) {
       return h("section", { class: "screen center" }, h("p", { class: "drum" }, "🥁"), h("h1", {}, "Trommehvirvel…"), h("p", {}, "Kig op på storskærmen!"));
     }
-    if (S.award?.mine && Date.now() - finalAt < 13000) return awardScreen(S.award, st, t);
+    if (S.award?.mine && Date.now() - finalAt < placeMs()) return awardScreen(S.award, st, t);
     const f = S.final || { place: t?.place, teamCount: t?.teamCount, score: t?.score };
     fireConfetti(f.place);
     return h("section", { class: "screen center final" },
