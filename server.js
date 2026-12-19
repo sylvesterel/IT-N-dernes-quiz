@@ -60,6 +60,8 @@ function page(res, f, status = 200) {
 const ENDED_OK = /^\/(shared|fonts|play|vendor)\//;
 const originHost = (o) => { try { return new URL(o).host; } catch { return null; } };
 
+// Egne JS/CSS: altid tjek for ny version (Cloudflare overskriver max-age=0 til 4 timer, men respekterer no-cache).
+const APP_STATIC = { index: false, dotfiles: 'ignore', cacheControl: false, setHeaders: (res) => res.set('Cache-Control', 'no-cache') };
 function baseApp() {
   const app = express();
   app.disable('x-powered-by');
@@ -72,7 +74,7 @@ function baseApp() {
     page(res, file('play', 'ended.html'));
   });
   const st = { index: false, dotfiles: 'ignore', maxAge: '5m' };
-  app.use('/shared', express.static(file('shared'), st));
+  app.use('/shared', express.static(file('shared'), APP_STATIC));
   app.use('/fonts', express.static(path.join(ROOT, 'node_modules', '@fontsource'), st));
   app.get('/vendor/gsap.min.js', (req, res) => res.sendFile(path.join(ROOT, 'node_modules/gsap/dist/gsap.min.js')));
   app.get('/vendor/confetti.js', (req, res) => res.sendFile(path.join(ROOT, 'node_modules/canvas-confetti/dist/confetti.browser.js')));
@@ -109,7 +111,7 @@ const keyOk = (k) => {
   return a.length === b.length && crypto.timingSafeEqual(a, b);
 };
 papp.get('/', (req, res) => (keyOk(req.query.k) ? page(res, file('play', 'index.html')) : page(res, file('play', 'notinvited.html'), 403)));
-papp.use('/play', express.static(file('play'), { index: false, dotfiles: 'ignore' }));
+papp.use('/play', express.static(file('play'), APP_STATIC));
 
 const api = express.Router();
 api.use(express.json({ limit: '2kb' }));
@@ -200,7 +202,7 @@ const hostOk = async (req) => {
 const happ = baseApp();
 happ.use((req, res, next) => { hostOk(req).then((ok) => (ok ? next() : res.status(403).send('Forbidden')), next); });
 happ.get('/', (req, res) => page(res, file('host', 'index.html')));
-happ.use('/host', express.static(file('host'), { index: false, dotfiles: 'ignore' }));
+happ.use('/host', express.static(file('host'), APP_STATIC));
 let qrCache = { url: null, svg: null };
 happ.get('/qr.svg', async (req, res) => {
   const url = joinUrl();
