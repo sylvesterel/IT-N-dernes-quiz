@@ -107,13 +107,20 @@ const nav = [...(cache.lobby ? [cache.lobby] : []), ...ids, ...(cache.finale ? [
 const OFF = cache.lobby ? 1 : 0;
 const LOBBY = cache.lobby ? 1 : null;
 const FIN = cache.finale ? nav.length : null;
-// Finalen (scenes.js final()): vinderen på barometeret ved 9,6 s, barometeret er væk ved 12,5 s, så falder podiet ind
-// 3. → 2. → 1. (0,25 s pause + 0,55 s fald hver). Nr. 1 lander ≈ 12,25 + 0,8 × pladser (højst 3) s efter start:
-// målt i Chrome 19/12: 2 hold ≈ 13,9–14,1 s, 3+ hold ≈ 14,5–14,8 s. Sangen startes, så den står på FINALE_AT s præcis dér.
-// LEAD = Spotifys opstartsforsinkelse. Kalibrér med --finale-hit (fast sekundtal) og --finale-lead.
-const hitAt = (teams) => Number(arg("finale-hit", 12.25 + 0.8 * Math.min(3, Math.max(1, teams))));
+// Finalen (scenes.js final()): alle målere på barometeret stiger sammen fra 0,6 s i 9 s med power1.in (v = max·p²) og stopper
+// ved deres holds point. Vinderen overhaler den sidste modstander, når nr. 2's måler stopper:
+//   0,6 + 9·√(point nr. 2 / point nr. 1) s efter finalens start (uafgjort/1 hold: 9,6 s, når vinderen kåres).
+// Sangen startes, så den står på FINALE_AT s præcis dér. LEAD = Spotifys opstartsforsinkelse.
+// Kalibrér med --finale-hit (fast sekundtal, ignorerer pointene) og --finale-lead.
+const hitAt = (podium) => {
+  const fixed = arg("finale-hit", null);
+  if (fixed != null) return Number(fixed);
+  const sc = (podium || []).map((p) => Math.max(0, p.score)).sort((a, b) => b - a);
+  if (sc.length < 2 || sc[1] >= sc[0]) return 9.6;
+  return 0.6 + 9 * Math.sqrt(sc[1] / Math.max(1, sc[0]));
+};
 const FINALE_AT = Number(arg("finale-at", 33)), LEAD = Number(arg("finale-lead", 0.3));
-let lastState = { stepMs: 0, at: Date.now(), teams: 3 };
+let lastState = { stepMs: 0, at: Date.now(), podium: null };
 
 // Hvilket nummer (1-baseret) skal spille på dette trin? null = pause.
 function slot(s) {
@@ -201,7 +208,7 @@ async function apply(next) {
   if (res === "ok" && fin) {
     // Spol, så sangen rammer FINALE_AT, når nr. 1 vises. Er vi tidligt på den, ventes der, og sangen starter fra 0:00.
     const elapsed = (lastState.stepMs + Date.now() - lastState.at) / 1000;
-    const pos = FINALE_AT - (hitAt(lastState.teams) - elapsed) + LEAD;
+    const pos = FINALE_AT - (hitAt(lastState.podium) - elapsed) + LEAD;
     if (pos < 0) await new Promise((r) => setTimeout(r, -pos * 1000));
     if (want !== FIN) return; // værten gik videre imens
     await tell(`set player position to ${Math.max(0, pos).toFixed(2)}\nplay`);
@@ -238,7 +245,7 @@ const sock = io(HOST, { extraHeaders: { origin: HOST, ...access }, transports: [
 sock.on("connect", () => console.log(`Forbundet til storskærmen på ${HOST}. Ctrl+C stopper.`));
 sock.on("connect_error", (e) => console.error("Kan ikke nå storskærmen:", e.message));
 sock.on("state", (s) => {
-  lastState = { stepMs: s.stepMs ?? 0, at: Date.now(), teams: s.final?.podium?.length ?? s.teams?.length ?? 3 };
+  lastState = { stepMs: s.stepMs ?? 0, at: Date.now(), podium: s.final?.podium ?? null };
   const n = slot(s), l = levelOf(s);
   // Ned: skru ned før skift (ventemusik starter aldrig højt). Op: skift først, så toner den nye sang op.
   run(async () => { if (l < level) { await setLevel(l); await apply(n); } else { await apply(n); await setLevel(l); } });
