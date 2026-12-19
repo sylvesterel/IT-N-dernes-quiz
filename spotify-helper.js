@@ -128,8 +128,13 @@ function slot(s) {
 
 // Lydstyrke: ventemusik og afsløringer (point/stilling på skærmen) på halv styrke (--duck), ellers fuld.
 // "Fuld" = Spotifys lydstyrke lige før der skrues ned, så værten selv stiller niveauet i Spotify.
-const DUCK = Number(arg("duck", 0.5));
-const levelOf = (s) => (["lobby", "teams", "captains"].includes(s?.step?.type) || (s?.step?.type === "q" && s.step.sub === "revealed") ? DUCK : 1);
+const DUCK = Number(arg("duck", 0.5)), BRANCO = Number(arg("branco", 0.75)); // Branco-runden (fun facts) kører på 75 %
+const levelOf = (s) => {
+  const t = s?.step?.type;
+  if (["lobby", "teams", "captains"].includes(t) || (t === "q" && s.step.sub === "revealed")) return DUCK;
+  if (t === "q" && s.question?.universe === "funfact") return BRANCO;
+  return 1;
+};
 let level = 1, fullVol = null;
 async function setLevel(l) {
   if (l === level || !(await running())) return;
