@@ -36,33 +36,51 @@ const running = async () => (await osa('return application "Spotify" is running'
 if (arg("learn", false)) {
   if (!(await running())) { console.error("Start Spotify-appen først (scriptet starter den ikke selv)."); process.exit(1); }
   const quiz = JSON.parse(fs.readFileSync(path.join(ROOT, "content", "quiz.json"), "utf8"));
-  const n = quiz.rounds.reduce((a, r) => a + r.songs.length, 0);
+  const songs = quiz.rounds.flatMap((r) => r.songs);
+  const n = songs.length;
   console.log(`Lærer ${n} numre fra spillelisten (lyden er slået fra imens)…`);
+  // Spotify fortsætter spillelisten dér, hvor man sidst slap, så vi starter et tilfældigt sted:
+  // repeat til, så listen løber rundt, og drej den bagefter, så den starter ved quizzens sang 1.
   const out = await tell(`
     set shuffling to false
-    set repeating to false
+    set repeating to true
     set v to sound volume
     set sound volume to 0
     play track "${PLAYLIST}"
     delay 2
     set ids to ""
     repeat ${n} times
-      set ids to ids & (id of current track) & linefeed
+      set ids to ids & (id of current track) & tab & (name of current track) & linefeed
       next track
       delay 0.8
     end repeat
-    play track (paragraph 1 of ids) in context "${PLAYLIST}"
+    pause
+    set repeating to false
+    set sound volume to v
+    return ids`);
+  const rows = out.split("\n").filter((l) => l.trim()).map((l) => l.split("\t"));
+  const norm = (s) => String(s).toLowerCase().normalize("NFD").replace(/[^a-z0-9]/g, "").slice(0, 5);
+  const start = rows.findIndex(([, name]) => norm(name) === norm(songs[0].title));
+  const got = start < 0 ? rows : [...rows.slice(start), ...rows.slice(0, start)];
+  const ids = got.map(([id]) => id.trim());
+  const bad = ids.filter((id) => !/^spotify:track:[A-Za-z0-9]+$/.test(id));
+  if (start < 0 || ids.length !== n || bad.length || new Set(ids).size !== n) {
+    console.error(`Fik ${ids.length} numre (${new Set(ids).size} forskellige), forventede ${n}${start < 0 ? `, og fandt ikke "${songs[0].title}"` : ""}. Tjek at spillelisten har præcis ${n} numre i rækkefølge.`);
+    process.exit(1);
+  }
+  const wrong = got.map(([, name], i) => (norm(name) === norm(songs[i].title) ? null : `  nr. ${i + 1}: Spotify har "${name}", quizzen forventer "${songs[i].title}"`)).filter(Boolean);
+  if (wrong.length) {
+    console.error(`Spillelistens rækkefølge passer ikke med content/quiz.json:\n${wrong.join("\n")}\nRet rækkefølgen i Spotify og kør --learn igen.`);
+    process.exit(1);
+  }
+  await tell(`
+    set v to sound volume
+    set sound volume to 0
+    play track "${ids[0]}" in context "${PLAYLIST}"
     delay 1
     pause
     set player position to 0
-    set sound volume to v
-    return ids`);
-  const ids = out.split("\n").map((s) => s.trim()).filter(Boolean);
-  const bad = ids.filter((id) => !/^spotify:track:[A-Za-z0-9]+$/.test(id));
-  if (ids.length !== n || bad.length || new Set(ids).size !== n) {
-    console.error(`Fik ${ids.length} numre (${new Set(ids).size} forskellige), forventede ${n}. Tjek at spillelisten har præcis ${n} numre i rækkefølge, og at shuffle er slået fra.`);
-    process.exit(1);
-  }
+    set sound volume to v`);
   fs.mkdirSync(path.dirname(CACHE), { recursive: true });
   fs.writeFileSync(CACHE, JSON.stringify({ playlist: PLAYLIST, ids }, null, 2));
   console.log(`✓ ${n} numre gemt i data/spotify-tracks.json. Spotify står klar på nummer 1 (pause).`);
