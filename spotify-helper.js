@@ -194,11 +194,18 @@ async function apply(next) {
     : `⚠️  Kunne ikke finde nummer ${next} — start det manuelt.`);
 }
 
-// Vagt: glider Spotify videre til næste nummer mens vi stadig er på samme sang, så pause.
+// Vagt (hvert 2. s): ventemusikken spoles til 0:00 under 3 s før slut, så Spotify aldrig glider videre til quizzens
+// sang 1 (det ville afsløre den). Glider den alligevel videre, eller gør en quizsang, så hhv. tilbage til ventemusikken / pause.
 setInterval(() => run(async () => {
   if (want == null || !(await running())) return;
-  const out = await tell(`if player state is playing then return id of current track\nreturn ""`);
-  if (out && out !== nav[want - 1] && want === LOBBY) { want = null; await apply(LOBBY); return; } // ventemusikken forfra
+  const out = await tell(`if player state is not playing then return ""
+    if (id of current track) is "${nav[want - 1]}" and ${want === LOBBY} and (player position > ((duration of current track) / 1000 - 3)) then
+      set player position to 0
+      return "loop"
+    end if
+    return id of current track`);
+  if (out === "loop") return console.log("🔁 ventemusik forfra");
+  if (out && out !== nav[want - 1] && want === LOBBY) { want = null; await apply(LOBBY); return; } // nødplan: tilbage til ventemusikken
   if (out && out !== nav[want - 1]) { await tell("pause"); console.log(`⏸  nummer ${want} er slut, pauser`); }
 }), 2000);
 
