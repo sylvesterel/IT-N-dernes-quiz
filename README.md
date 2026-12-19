@@ -62,19 +62,6 @@ Har du et domæne på Cloudflare, er en navngiven tunnel det sikre valg, og adre
 
 Tokenet er en hemmelighed. Det ligger kun i `.env`, som ikke kommer i git.
 
-### Join-linket fra terminalen (`./link.sh`)
-
-Lobbyen er lukket: kun det private link med `?k=…` virker, alle andre får "du er ikke inviteret". Kør på VM'en (kun Docker og curl nødvendigt):
-
-```bash
-./link.sh          # vis det private join-link + QR-kode i terminalen
-./link.sh new      # nyt link: det gamle (og gamle QR-koder) holder op med at virke, dem der er med beholder pladsen
-./link.sh lock     # lås lobbyen (ingen nye spillere)
-./link.sh unlock   # åbn lobbyen igen
-```
-
-Det er det samme som `N` og `L` på storskærmen, og storskærmens QR-kode følger med. `./start.sh` viser linket til sidst.
-
 ### Storskærmen via SSH-tunnel
 
 Fra din Mac:
@@ -93,7 +80,7 @@ Med navngiven tunnel kan storskærmen få sit eget lukkede hostname, mens spille
 2. Zero Trust → Access → Applications → Self-hosted på **kun** `quiz-host.<domæne>`, med en policy der kun tillader dig (fx din e-mail). Kopiér "Application Audience (AUD) Tag".
 3. I `.env`: `HOST_HOSTNAME=quiz-host.<domæne>`, `CF_ACCESS_TEAM=<team>` (fra `<team>.cloudflareaccess.com`) og `CF_ACCESS_AUD=<AUD-tag>`.
 
-Serveren tjekker selv Access-tokenet (JWT) på hver forespørgsel, så storskærmen er lukket, selv hvis Access-appen er sat forkert op. `localhost:3001` og `./link.sh` virker som før. `spotify-helper.js` på Mac'en kræver stadig SSH-tunnelen.
+Serveren tjekker selv Access-tokenet (JWT) på hver forespørgsel, så storskærmen er lukket, selv hvis Access-appen er sat forkert op. `localhost:3001` virker som før. `spotify-helper.js` på Mac'en kræver stadig SSH-tunnelen.
 
 QR-koden viser altid den aktuelle tunneladresse. Hvis `cloudflared` genstarter og får en ny adresse, opdaterer storskærmen selv QR-koden inden for få sekunder. Telefoner, der allerede er med, skal så scanne igen. De får deres plads tilbage, fordi deres token ligger i browseren.
 

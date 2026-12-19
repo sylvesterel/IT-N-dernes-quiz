@@ -208,23 +208,6 @@ happ.get('/qr.svg', async (req, res) => {
   if (qrCache.url !== url) qrCache = { url, svg: await QRCode.toString(url, { type: 'svg', margin: 1, errorCorrectionLevel: 'M', color: { dark: '#0b1d3a', light: '#ffffff' } }) };
   res.set('Cache-Control', 'no-store').type('image/svg+xml').send(qrCache.svg);
 });
-// Join-link + QR i terminalen (./link.sh). POST kræver same-origin, så en fremmed side i værtens browser ikke kan skifte linket.
-async function sendLink(req, res) {
-  const url = joinUrl();
-  res.set('Cache-Control', 'no-store').type('text/plain; charset=utf-8');
-  if (!url) return res.status(503).send('Spilleradressen kendes ikke endnu (cloudflared har ikke meldt en adresse).\nVent lidt og prøv igen, eller se: docker compose logs cloudflared\n');
-  const qr = await QRCode.toString(url, { type: 'terminal', small: true });
-  res.send(`\n${url}\n\n${qr}\nLobbyen er ${game.lobbyLocked() ? 'LÅST (./link.sh unlock åbner den)' : 'åben'}.\n`);
-}
-happ.get('/link', sendLink);
-happ.post('/link/:action', (req, res, next) => {
-  if (req.headers.origin && originHost(req.headers.origin) !== req.headers.host) return res.status(403).send('Forbidden');
-  const a = req.params.action;
-  if (a === 'new') game.cmd({ type: 'rotateKey' });
-  else if (a === 'lock' || a === 'unlock') { if (game.lobbyLocked() !== (a === 'lock')) game.cmd({ type: 'toggleLock' }); }
-  else return next();
-  return sendLink(req, res);
-});
 finish(happ);
 
 // ---------- Socket.IO ----------

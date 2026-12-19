@@ -573,7 +573,6 @@ export function createGame({ quiz, dataDir, maxPlayers = 40, onChange = () => {}
 
   return {
     joinToken: () => state.joinToken,
-    lobbyLocked: () => state.lobbyLocked,
     playerByToken: byToken,
     hostView, playerView, join, claimCaptain, renameTeam, answer, react, cmd, setConnected,
     stop: () => { clearInterval(tick); save(); },

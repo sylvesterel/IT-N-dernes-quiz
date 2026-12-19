@@ -73,16 +73,10 @@ if [ -n "$URL" ] && [ "$REACHABLE" = no ]; then
   red "##################################################################"
 fi
 if [ -n "$URL" ]; then
-  # Quizzen opdager tunnel-adressen selv (hvert 5. s), så giv den lidt tid.
-  LINK=""
-  for _ in $(seq 20); do LINK="$(curl -s --fail --max-time 3 http://localhost:3001/link)" && break; sleep 1; done
   green "=================================================================="
-  green "  Privat join-link (lobbyen). Del det kun med klassen:"
+  green "  Spilleradresse:  $URL"
+  green "  (QR-koden med join-token vises på storskærmen)"
   green "=================================================================="
-  if [ -n "$LINK" ]; then echo "$LINK"; else yellow "  $URL  (kunne ikke hente join-token endnu, prøv ./link.sh)"; fi
-  echo "  ./link.sh        vis link + QR igen"
-  echo "  ./link.sh new    nyt link (det gamle holder op med at virke)"
-  echo "  ./link.sh lock   lås lobbyen   |   ./link.sh unlock   åbn den"
 else
   red "Fandt ingen trycloudflare-adresse efter 60 s. Se: docker compose logs cloudflared"
 fi

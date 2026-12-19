@@ -242,7 +242,7 @@ const POPS = [
 
 export function brancoIntro(s, root, app) {
   const r = s.round || {};
-  const sc = shell(root, "news brintro");
+  const sc = shell(root, "brintro");
   const title = r.title || "BRANCO SPEED-RUNDEN";
   const n = r.songCount ?? 4, sec = r.seconds ?? 20, pts = r.points ?? 300, bonus = r.speedBonus ?? 700;
   const RULES = [["💾", `${n} lækkede filer`, "Sladder, fakta eller løgn?"], ["⏱", `${sec} sekunder`, "Spørgsmålet først – så svarene"], ["⚡", "Hurtigst vinder", `${pts} point + op til ${bonus} for fart`]];
