@@ -345,7 +345,7 @@ function connLost(lost) {
   if (!lost) { $("conn").hidden = true; return; }
   connT = setTimeout(() => {
     $("conn-title").textContent = "404: Julemand Not Found";
-    $("conn-sub").textContent = "Forbindelsen til serveren røg – forbinder igen…";
+    $("conn-sub").textContent = "Serveren røg. Ingen rører noget. Forbinder igen…";
     $("conn-art").innerHTML = NISSE404;
     $("conn").hidden = false;
   }, 1200);

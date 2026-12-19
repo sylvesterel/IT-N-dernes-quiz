@@ -45,22 +45,6 @@ function decrypt(sc, node, text, dur = 0.7) {
   }));
 }
 
-// Diskret matrix-regn i baggrunden (tegnes fra scenens tick)
-function matrix(root) {
-  const cv = el("canvas", "mrain");
-  cv.width = 1704; cv.height = 784;
-  root.append(cv);
-  const g = cv.getContext("2d"), cols = Array.from({ length: 71 }, () => Math.random() * -40);
-  let last = 0;
-  return (t) => {
-    if (t - last < 70) return;
-    last = t;
-    g.fillStyle = "rgba(0,0,0,.18)"; g.fillRect(0, 0, 1704, 784);
-    g.fillStyle = "#1aff66"; g.font = "20px JetBrains Mono, monospace";
-    cols.forEach((y, i) => { g.fillText(GLY[(Math.random() * GLY.length) | 0], i * 24, y * 24); cols[i] = y * 24 > 784 && Math.random() > 0.95 ? 0 : y + 1; });
-  };
-}
-
 export function newsQ(s, root, app) {
   const q0 = s.question;
   const seg = q0.segment || { name: "BABA BUSINESS", index: 1, count: 1, first: false };
@@ -68,41 +52,28 @@ export function newsQ(s, root, app) {
   const sc = shell(root, "hackq" + (deluxe ? " deluxe" : ""));
   const PTS = s.round?.points ?? 300, BONUS = s.round?.speedBonus ?? 700;
   const LBL = q0.optionLabels?.length === 4 ? q0.optionLabels : ["A", "B", "C", "D"];
-  const rain = matrix(root);
 
-  // ── statuslinje: bounty + kurve + ASCII-timer ("⚠ SYSTEM OVERTAGET" står i topbaren)
+  // ── én statuslinje: payload-logo til venstre, point + ASCII-timer til højre ("⚠ SYSTEM OVERTAGET" står i topbaren)
   const bar = el("div", "hqbar");
-  const curve = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-  curve.setAttribute("viewBox", "0 0 140 56");
-  curve.setAttribute("class", "ucurve");
-  const pts = Array.from({ length: 29 }, (_, i) => { const t = i / 28; return `${(4 + t * 132).toFixed(1)},${(52 - (1 - t) ** (q0.speedCurve || 1) * 46).toFixed(1)}`; }).join(" ");
-  curve.innerHTML = `<polyline points="${pts}" class="cl"/><circle r="6" class="cd" cx="4" cy="6"/>`; // konstant skabelon (tal)
-  const cdot = curve.querySelector(".cd");
   const val = el("div", "hqbounty");
   const timer = el("div", "hqtimer");
-  const right = el("div", "uright");
-  right.append(curve, val, timer);
-  bar.append(right);
+  bar.append(logo(seg.name).L, el("div", "hqgap"), val, timer);
 
-  // ── payload + terminal
-  const pay = el("div", "hqpay");
-  const lg = logo(seg.name);
-  pay.append(lg.L);
+  // ── terminal: én prompt, spørgsmålet, svarene
   const term = el("div", "hqterm");
   const p1 = el("div", "hqprompt", `${PROMPT} cat leaked/fun_fact_${seg.index}.txt`);
   const head = el("div", "hqhead", q0.text || "");
-  const p2 = el("div", "hqprompt p2", `${PROMPT} ./decrypt --answers fun_fact_${seg.index}.enc`);
   const grid = el("div", "nopts");
   const foot = el("div", "hqlog");
-  term.append(p1, head, p2, grid, foot);
+  term.append(p1, head, grid, foot);
 
-  root.append(bar, pay, term);
+  root.append(bar, term);
 
   let q = q0, deadline = 0, optDeadline = 0, revealed = false, phase = 0, optEls = [], shown = [];
   const PRESENT = q0.presentMs ?? 2500, WIN = q0.answerWindowMs ?? q0.durationMs ?? 1, CURVE = q0.speedCurve || 1;
   const optLeft = () => (q.optionsInMs == null ? 0 : q.paused ? q.optionsInMs : Math.max(0, optDeadline - performance.now()));
 
-  function fitHead() { fitText(head, phase === 2 ? (revealed ? 52 : 46) : 72, 28); }
+  function fitHead() { fitText(head, phase === 2 ? 56 : 72, 30); }
 
   function buildOpts() {
     grid.replaceChildren();
@@ -145,9 +116,7 @@ export function newsQ(s, root, app) {
     root.classList.add("revealed");
     if (phase !== 2) setPhase(2, false);
     optEls.forEach((_, i) => present(i, false));
-    p1.textContent = `${PROMPT} ./crack --verify fun_fact_${seg.index}`;
-    head.textContent = `ACCESS GRANTED: [${LBL[r.correctIndex] ?? "?"}] ${r.answerText ?? q.options?.[r.correctIndex] ?? ""}`;
-    fitHead();
+    p1.textContent = `${PROMPT} ./crack --verify fun_fact_${seg.index}  →  ACCESS GRANTED ✓`;
     optEls.forEach((o, i) => { o.classList.toggle("ok", i === r.correctIndex); o.classList.toggle("dim", i !== r.correctIndex); });
     for (const res of r.results || []) {
       const t = s.teams.find((x) => x.id === res.teamId), o = optEls[res.value];
@@ -158,10 +127,10 @@ export function newsQ(s, root, app) {
     }
     const song = [r.artist, r.title].filter(Boolean).join(" – "); // aldrig årstal
     foot.textContent = song ? `[log] ♪ Musikken var: ${song}` : "";
-    timer.textContent = "[ACCESS GRANTED]";
+    timer.textContent = "";
     val.textContent = "";
     sc.anim(() => {
-      gsap.from(head, { opacity: 0, x: -40, duration: 0.4 });
+      gsap.from(p1, { opacity: 0, x: -40, duration: 0.4 });
       const dots = root.querySelectorAll(".tdot"); // tom hvis ingen hold svarede
       if (dots.length) gsap.from(dots, { scale: 0, duration: 0.4, stagger: 0.06, ease: "back.out(2)" });
     });
@@ -178,7 +147,6 @@ export function newsQ(s, root, app) {
   }
 
   function tick() {
-    rain(performance.now());
     if (revealed) return;
     const st = q.status;
     const left = st === "open" ? (q.paused ? q.remainingMs : Math.max(0, deadline - performance.now())) : 0;
@@ -196,10 +164,8 @@ export function newsQ(s, root, app) {
     if (timer.textContent !== tt) timer.textContent = tt;
     timer.classList.toggle("hurry", st === "open" && opened && sec <= 5 && !q.paused);
     timer.classList.toggle("wait", !opened);
-    const v = st === "closed" ? "" : `bounty: ${PTS + Math.round(BONUS * x ** CURVE)}`;
+    const v = st === "closed" ? "" : `💰 ${PTS + Math.round(BONUS * x ** CURVE)} point`;
     if (val.textContent !== v) val.textContent = v;
-    cdot.setAttribute("cx", (4 + (1 - x) * 132).toFixed(1));
-    cdot.setAttribute("cy", (52 - x ** CURVE * 46).toFixed(1));
   }
 
   update(s);
@@ -228,16 +194,16 @@ export function newsQ(s, root, app) {
 const HACK_TOTAL = 11.2, NAME_AT = 6.0;
 const TERM = [
   ["$ ssh root@julefrokost.local", ""], ["root@julefrokost.local's password: ********", "dim"], ["ACCESS GRANTED", "ok"],
-  ["$ sudo rm -rf julefrokost/kvalitet", ""], ["removing julefrokost/kvalitet/humor … done", "dim"], ["removing julefrokost/kvalitet/sangvalg … done", "dim"],
-  ["$ kubectl delete namespace julestemning --force", ""], ['namespace "julestemning" deleted', "dim"], ["$ chmod 000 /quiz/runde1", ""],
-  ["$ cat /etc/shadow | grep nisse", ""], ["Segmentation fault (core dumped)", "bad"], ["$ ./overtag.sh --hele-quizzen", ""],
-  ["[██████████░░░░] 71 %", "ok"], ["[██████████████] 100 % – overtagelse fuldført", "ok"],
+  ["$ sudo rm -rf ~/eksamensprojekt", ""], ["removing rapport_FINAL_v7_rigtig.docx … done", "dim"], ["removing .git … done (ingen backup)", "dim"],
+  ["$ kubectl delete namespace julestemning --force", ""], ['namespace "julestemning" deleted', "dim"], ["$ git push --force origin main", ""],
+  ["$ cat ~/netbank/su_saldo", ""], ["-412,50 kr (core dumped)", "bad"], ["$ ./overtag.sh --hele-quizzen", ""],
+  ["[█████████░░░░░] 67 %", "ok"], ["[██████████████] 100 % – overtagelse fuldført", "ok"],
 ];
 const POPS = [
-  ["⚠ gløgg.exe svarer ikke", "Programmet holdt op med at virke. [Afslut] [Vent]"],
-  ["404: Julemand Not Found", "Julemanden er flyttet til en ukendt adresse."],
-  ["Sikkerhedsadvarsel", "37 nisser kører med administratorrettigheder."],
-  ["Dine point er krypteret 🔒", "Betal 3 kasser øl for at låse dem op."],
+  ["⚠ motivation.exe svarer ikke", "Ikke svaret siden september. [Afslut] [Vent]"],
+  ["404: Julemand Not Found", "Han svarer heller ikke i gruppechatten."],
+  ["Sikkerhedsadvarsel", "37 nisser bruger adgangskoden Jul2026!"],
+  ["Dine point er krypteret 🔒", "Betal én SU-rate for at låse dem op."],
 ];
 
 export function brancoIntro(s, root, app) {

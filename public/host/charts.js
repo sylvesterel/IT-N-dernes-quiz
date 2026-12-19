@@ -357,7 +357,7 @@ function donut(svg, D, o, A) {
   });
   g.append(S("text", { x: cx, y: cy - 6, class: "axt", "text-anchor": "middle" }, "I ALT"));
   g.append(S("text", { x: cx, y: cy + 36, class: "val", "text-anchor": "middle" }, fmt(total)));
-  svg.append(S("text", { x: 1080, y: H - 4, class: "note" }, "En Tableau-konsulent græder stille et sted 🥲"));
+  svg.append(S("text", { x: 1080, y: H - 4, class: "note" }, "En Tableau-konsulent har forladt chatten"));
   if (o.cheat) g.style.transform = "perspective(900px) rotateX(58deg) scale(1.15)";
   A(() => gsap.from(arcs, { opacity: 0, scale: 0.6, svgOrigin: `${cx} ${cy}`, duration: 0.7, stagger: 0.1, ease: "back.out(1.5)" }));
 }
@@ -398,12 +398,12 @@ const TYPES = [
   { name: "Horizontal bar", draw: hbar, axis: true },
   { name: "Line chart", draw: (s, D, o, A) => series(s, D, o, A), axis: true },
   { name: "Slope chart", draw: slope, axis: true },
-  { name: "Packed bubbles", draw: bubbles, msg: "arealet var 4× for stort 😉" },
+  { name: "Packed bubbles", draw: bubbles, msg: "arealet var 4× for stort. Ingen opdagede det" },
   { name: "Stacked area", draw: (s, D, o, A) => series(s, D, o, A, { area: true }), axis: true },
-  { name: "Treemap", draw: treemap, msg: "arealet var 4× for stort 😉" },
+  { name: "Treemap", draw: treemap, msg: "arealet var 4× for stort. Klassisk" },
   { name: "Lollipop", draw: (s, D, o, A) => bars(s, D, o, A, { lolli: true }), axis: true },
-  { name: "Donut", draw: donut, msg: "3D-tærter lyver om proportioner 😉" },
-  { name: "Highlight table", draw: heatmap, msg: "farveskalaen startede ved 90 % 😉" },
+  { name: "Donut", draw: donut, msg: "3D-tærter lyver. Det ved alle undtagen ledelsen" },
+  { name: "Highlight table", draw: heatmap, msg: "farveskala fra 90 %. It's giving bachelorprojekt" },
 ];
 
 export function tableauChart(container, s, { n = 1 } = {}) {
@@ -451,10 +451,10 @@ export function tableauChart(container, s, { n = 1 } = {}) {
     } else o = { cheat: true };
     container.classList.add("joking");
     container.classList.remove("busted");
-    stamp.textContent = "📈 Rekordvækst! Totalt overlegent!";
+    stamp.textContent = "📈 Ydmyg og stolt over vores rekordvækst 🙏";
     render(o, false);
-    const why = type.axis ? `aksen starter ikke ved 0, men ved ${fmt(o.axisMin)} 😉` : type.msg;
-    timers.push(setTimeout(() => { stamp.textContent = "Tableau-hilsen: " + why; container.classList.add("busted"); }, 2600));
+    const why = type.axis ? `aksen starter ved ${fmt(o.axisMin)}, ikke 0` : type.msg;
+    timers.push(setTimeout(() => { stamp.textContent = "Community note: " + why; container.classList.add("busted"); }, 2600));
     timers.push(setTimeout(() => { container.classList.remove("joking", "busted"); stamp.textContent = ""; render({ static: true }, false); }, 7000));
   }
   return {

@@ -130,8 +130,8 @@ const BUILD = {
     vp.append(tpl("div", "vpv spin", VINYL), el("div", "btext", "Julestemning i produktion"));
     const hint = hintBox("blk rs");
     hint.prepend(el("div", "bkn", "Indtægtsstrømme · hint"));
-    c.append(opts[0], opts[1], blk("kr", "Nøgleressourcer", "Spotify & gløgg"), vp, opts[2], blk("ch", "Kanaler", "Storskærm & telefoner"), opts[3],
-      blk("cost", "Omkostningsstruktur", "0 kr · nisserne arbejder gratis"), hint);
+    c.append(opts[0], opts[1], blk("kr", "Nøgleressourcer", "Spotify & koffein"), vp, opts[2], blk("ch", "Kanaler", "Storskærm & telefoner"), opts[3],
+      blk("cost", "Omkostningsstruktur", "0 kr · ulønnede praktikanter"), hint);
     body.append(c);
     return { opts, hint };
   },

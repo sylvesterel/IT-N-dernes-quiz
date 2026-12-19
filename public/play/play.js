@@ -89,8 +89,8 @@ function toast(msg) {
 }
 const ERR = {
   badkey: "Invitationen er ugyldig. Scan QR-koden igen.", locked: "Lobbyen er låst 🔒 Sig til værten.",
-  full: "Fuldt hus! Der er ikke flere pladser.", name: "Navnet skal være 1–20 tegn.",
-  slow: "Rolig nu, nisse! Prøv igen om lidt.", early: "Vent lidt — værten åbner for kaptajnvalg", taken: "For sent — holdet har allerede en kaptajn.",
+  full: "Fuldt booket. Ligesom grupperummene.", name: "Navnet skal være 1–20 tegn.",
+  slow: "Rolig. Serveren kører på SU. Prøv igen om lidt.", early: "Vent lidt — værten åbner for kaptajnvalg", taken: "For sent — holdet har allerede en kaptajn.",
   notcaptain: "Kun kaptajnen kan det.", late: "For sent — quizzen er gået i gang", closed: "For sent — spørgsmålet er lukket 🔒", value: "Ugyldigt svar.",
 };
 
@@ -292,7 +292,7 @@ function screenPage() {
     return h("section", { class: "screen teamscreen" },
       h("p", { class: "kicker" }, "Dit hold"),
       h("h1", { class: "teamname" }, t.name),
-      h("p", { class: "big" }, "Find dit hold og sæt jer sammen 👀"),
+      h("p", { class: "big" }, "Find dit hold. Nej, I kan ikke bytte 👀"),
       h("p", { class: "members" }, t.memberNames.join(" · ")));
   }
   if (st.type === "captains") {
@@ -347,7 +347,7 @@ function screenPage() {
       h("p", { class: "trophy" }, f.place === 1 ? "🏆" : f.place === 2 ? "🥈" : f.place === 3 ? "🥉" : "🎄"),
       h("h1", { class: "place" }, "Nr. " + f.place),
       h("p", { class: "big" }, (t ? t.name : "") + " · " + (f.score ?? 0).toLocaleString("da-DK") + " point"),
-      h("p", { class: "big" }, f.place === 1 ? "I er nu Senior Julearkitekter!" : "Glædelig jul i produktion!"));
+      h("p", { class: "big" }, f.place === 1 ? "I er nu Senior Julearkitekter!" : "Det var en læringsoplevelse. Glædelig jul."));
   }
   return h("section", { class: "screen center" }, h("p", {}, "Deploying julestemning…"));
 }
@@ -368,9 +368,9 @@ function captainBlock() {
   if (!t.captainId) {
     return h("div", { class: "captain" },
       h("button", { class: "btn huge cta", type: "button", onclick: claimCaptain }, "📱 Vi bruger min telefon"),
-      h("p", { class: "small" }, "Første tryk vinder. Kaptajnen svarer for holdet."));
+      h("p", { class: "small" }, "Første tryk vinder. Kaptajnen svarer – og tager skylden."));
   }
-  if (S.me.isCaptain) return h("div", { class: "captain me" }, "🎅 Du er kaptajn — din telefon svarer");
+  if (S.me.isCaptain) return h("div", { class: "captain me" }, "🎅 Du er kaptajn. Alt er din skyld nu.");
   return h("div", { class: "captain" }, "Kaptajn: ", h("b", {}, t.captainName || "?"));
 }
 // Kaptajnen navngiver holdet (kun mens canRename). Navnet er brugerdata → kun value/textContent.
@@ -462,7 +462,7 @@ let newsSeen = false;
 // "Hacket"-intro: 0–6 s glitch og terminal uden noget navn; præcis ved 6 s (samme tid som storskærmen) afsløres rundens titel.
 const HACK_MS = 6000;
 const HACK_LINES = [[0, "> forbindelse oprettet…"], [600, "> omgår firewall [████░░░░] 47%"], [1200, "> omgår firewall [████████] 100%"],
-  [1800, "⚠ ADGANG OVERTAGET"], [2600, "> overtager skærmen…"], [3400, "> kaptajner: hold telefonen klar"], [4200, "> systemet er ikke længere jeres"], [5000, "> sender om 1…"]];
+  [1800, "⚠ ADGANG OVERTAGET"], [2600, "> overtager skærmen…"], [3400, "> kaptajner: hold telefonen klar"], [4200, "> uploader brainrot til jeres telefoner…"], [5000, "> sender om 1…"]];
 let hackStep = -1;
 const hackT = () => Date.now() - stepStart;
 function newsIntro(r) {
@@ -589,8 +589,8 @@ function revealBox(q) {
       h("p", { class: "pts" }, r.correct ? "+" + pts + " point" : q.answer ? "Forkert · 0 point" : "Intet svar · 0 point"), bonus);
   }
   const guess = r.value ?? q.answer?.value;
-  const diffTxt = r.auto ? "⏰ I nåede ikke at svare — så vi svarede for jer: " + guess + " 😅"
-    : guess == null ? "Intet bud." : r.diff === 0 ? "Præcist! Respekt. 💎" : "I bød " + guess + " · " + r.diff + " år fra";
+  const diffTxt = r.auto ? "⏰ Intet svar, så vi genererede et: " + guess + ". Ligesom jeres afleveringer."
+    : guess == null ? "Intet bud." : r.diff === 0 ? "Præcist. +1000 aura 💎" : "I bød " + guess + " · " + r.diff + " år fra";
   return h("div", { class: "reveal gold " + (pts ? "good" : "meh") },
     h("p", { class: "bigyear" }, String(r.year)), song,
     h("p", {}, diffTxt), h("p", { class: "pts graffiti" }, "+" + pts + " point"), bonus);
@@ -666,7 +666,7 @@ function notInvited() {
   return h("section", { class: "screen center" }, svg(NISSE), h("h1", {}, "Du er ikke inviteret 🎅"), h("p", {}, "Scan QR-koden på storskærmen."));
 }
 function endedScreen() {
-  return h("section", { class: "screen center" }, svg(NISSE), h("h1", {}, "Festen er slut"), h("p", { class: "big" }, "Glædelig jul! 🎄"));
+  return h("section", { class: "screen center" }, svg(NISSE), h("h1", {}, "Festen er slut"), h("p", { class: "big" }, "Drik vand. Glædelig jul. 🎄"));
 }
 
 // ---- start

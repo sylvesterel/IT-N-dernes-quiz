@@ -80,7 +80,7 @@ function baseApp() {
 }
 function finish(app) {
   app.use((req, res) => res.status(404).type('html').send('<!doctype html><meta charset="utf-8"><title>404</title>' +
-    '<body style="background:#0b1d3a;color:#f8f9fa;font:2rem system-ui;text-align:center;padding-top:20vh">🎅 404 — Julemanden fandt ikke siden</body>'));
+    '<body style="background:#0b1d3a;color:#f8f9fa;font:2rem system-ui;text-align:center;padding-top:20vh">🎅 404 — Siden er væk. Ligesom SU’en den 3. i måneden</body>'));
   app.use((err, req, res, next) => {
     if ((err?.status || 500) >= 500) console.error(err);
     res.status(err?.status || 500).json({ error: 'bad' });

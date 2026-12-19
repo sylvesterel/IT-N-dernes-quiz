@@ -148,7 +148,7 @@ export function intro2(s, root, app) {
   const dq = el("div", "d-q", "???");
   const stamp = el("div", "d-stamp", "KLASSIFICERET");
   const lock = tpl("div", "d-lock", LOCK);
-  const dnote = el("div", "d-note", "Kun for kaptajner med julesweater");
+  const dnote = el("div", "d-note", "Ikke pensum. Kommer til eksamen.");
   const left = el("div", "d-left"), right = el("div", "d-right");
   left.append(dk, dq, dnote);
   right.append(lock, stamp);

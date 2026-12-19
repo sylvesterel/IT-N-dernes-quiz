@@ -97,7 +97,7 @@ function lobby(s, root, app) {
   left.append(qrbox, el("div", "scan", "📱 Scan og join festen"), url);
 
   const right = el("div", "lobbyright");
-  const h = el("h1", "deploy", "Deploying julestemning…");
+  const h = el("h1", "deploy", "git push --force julestemning…");
   const meta = el("div", "lmeta");
   const count = el("div", "count");
   const lock = el("div", "lockpill");
@@ -119,7 +119,7 @@ function lobby(s, root, app) {
       fitUrl();
     }
     const n = s.players.length;
-    count.textContent = n === 0 ? "Venter på de første nisser…" : `${n} ${n === 1 ? "nisse" : "nisser"} online`;
+    count.textContent = n === 0 ? "Venter på de første NPC'er…" : `${n} ${n === 1 ? "nisse" : "nisser"} online`;
     lock.textContent = s.lobbyLocked ? "🔒 Låst" : "🔓 Åben";
     lock.classList.toggle("locked", !!s.lobbyLocked);
     names.classList.toggle("many", n > 32);
@@ -159,7 +159,7 @@ const captains = (s, root, app) => teamBoard(s, root, app, true);
 function teamBoard(s, root, app, capMode) {
   const sc = shell(root, "teams" + (capMode ? " caps" : " nocap"));
   const head = el("div", "thead");
-  const h1 = el("h1", null, capMode ? "Find jeres kaptajn-telefon 📱" : "Find dit hold og sæt jer sammen");
+  const h1 = el("h1", null, capMode ? "Find jeres kaptajn-telefon 📱" : "Find dit hold. Nej, I kan ikke bytte.");
   head.append(h1);
   const row = el("div", "trow");
   root.append(head, row);
@@ -235,7 +235,7 @@ function teamBoard(s, root, app, capMode) {
     root.append(lb);
     root.classList.add("dealing");
     const h1Text = h1.textContent;
-    h1.textContent = "Fordeler nisser på hold…";
+    h1.textContent = "Tvungent gruppearbejde…";
     const lbC = { x: 852, y: 60 };
     for (const f of order) gsap.set(f.chip, { opacity: 0 });
     let left = n;
@@ -446,7 +446,7 @@ function final(s, root, app) {
 /* ───────────────────────── diverse ───────────────────────── */
 function ended(s, root) {
   shell(root, "ended");
-  root.append(el("div", "bigicon", "🎄"), el("h1", null, "Festen er slut"), el("p", "sub", "Tak for i aften, og glædelig jul fra produktion."));
+  root.append(el("div", "bigicon", "🎄"), el("h1", null, "Festen er slut"), el("p", "sub", "Prod lukker ned. Eksamen gør ikke. Glædelig jul."));
   return { update() {}, destroy() {} };
 }
 
