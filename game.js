@@ -200,8 +200,9 @@ export function createGame({ quiz, dataDir, maxPlayers = 40, onChange = () => {}
     state.lobbyLocked = true;
   }
 
-  // Værten vælger antal hold i lobbyen (wantTeams); ellers ét hold pr. 2 spillere. Aldrig flere hold end spillere.
-  const plannedTeams = (n) => Math.max(1, Math.min(quiz.teams.length, n, state.wantTeams ?? Math.floor(n / 2)));
+  // Værten vælger antal hold i lobbyen (wantTeams, standard 5). Aldrig flere hold end spillere.
+  const wantedTeams = () => Math.min(quiz.teams.length, state.wantTeams ?? 5);
+  const plannedTeams = (n) => Math.max(1, Math.min(wantedTeams(), n));
 
   function smallestTeam() {
     // Tomme hold (alle smidt ud) springes over, så en sen gæst ikke arver et forladt holds point.
@@ -370,7 +371,7 @@ export function createGame({ quiz, dataDir, maxPlayers = 40, onChange = () => {}
       flowIndex: flow.findIndex((n) => st.i >= n.from && st.i <= n.to),
       stepMs: Date.now() - (state.stepAt || Date.now()),
       lobbyLocked: state.lobbyLocked,
-      teamsPlanned: plannedTeams(Object.keys(state.players).length), teamsChosen: state.wantTeams != null, teamsMax: quiz.teams.length,
+      teamsWanted: wantedTeams(), teamsPlanned: plannedTeams(Object.keys(state.players).length), teamsMax: quiz.teams.length,
       players: Object.values(state.players).map((p) => ({ id: p.id, name: p.name, teamId: p.teamId, connected: (conn[p.id] || 0) > 0 })),
       teams: tv,
       history: history(),

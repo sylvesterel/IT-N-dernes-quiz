@@ -213,7 +213,7 @@ Holdnavn: kaptajnen vælger det (POST /api/teamname) under hold-trinnet, indtil 
   flow: [ { kind: "start"|"task"|"gateway"|"end", label: "Sang 3", round: 1|2|null, from: stepIdx, to: stepIdx } ],
   flowIndex: 4,                       // index i flow for nuværende step
   lobbyLocked: true,
-  teamsPlanned: 4, teamsChosen: false, teamsMax: 5,   // antal hold ved næste deling; værten vælger med cmd { type: "setTeams", n: 2..teamsMax } i lobbyen
+  teamsWanted: 5, teamsPlanned: 4, teamsMax: 5,   // valgt antal hold (standard 5) / faktisk ved næste deling (højst ét pr. spiller); cmd { type: "setTeams", n: 2..teamsMax } i lobbyen
   players: [ { id, name, teamId: 0..4|null, connected: true } ],   // ingen vurderinger
   teams: [ { id, name, nameChosen, color, captainId|null, captainName|null, memberIds: [...], score } ],
   history: [ { label: "Sang 1", scores: { "0": 300, "1": 0, ... } } ],   // kumulativ efter hver afsløret sang

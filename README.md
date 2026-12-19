@@ -113,7 +113,7 @@ Ret `content/quiz.json` og kør `docker compose restart quiz`. Koden skal ikke r
 | `1`–`5` og så `+` / `-` | Vælg hold og justér med ±100 point |
 | `1`–`5` og så `C` | Nulstil holdets kaptajn |
 | `K` | Spilleroversigt. Klik på et navn for at smide spilleren ud. |
-| `2`–`5` (i lobbyen) | Vælg antal hold, før de deles. Uden valg: ét hold pr. 2 spillere (højst 5). |
+| `2`–`5` (i lobbyen) | Vælg antal hold, før de deles (eller klik på knapperne i lobbyen). Standard: 5. |
 | `L` | Lås lobbyen op eller i (sene gæster kommer på det mindste hold) |
 | `N` | Nyt join-link. Gamle QR-links holder op med at virke, men dem, der allerede er med, beholder pladsen. Brug det, hvis nogen fylder lobbyen med falske spillere. |
 | `M` | Lydeffekter til/fra |

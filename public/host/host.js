@@ -339,6 +339,7 @@ function openPlayers(refresh) {
 /* ── socket ── */
 const socket = io({ transports: ["websocket", "polling"] });
 const cmd = (c) => { if (socket.connected) socket.emit("cmd", c); else toast("⚠️ Ingen forbindelse til serveren"); };
+app.cmd = cmd; // scener med knapper (lobbyens holdvælger)
 let connT = 0;
 function connLost(lost) {
   clearTimeout(connT);

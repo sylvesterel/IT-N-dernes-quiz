@@ -100,7 +100,15 @@ function lobby(s, root, app) {
   const meta = el("div", "lmeta");
   const count = el("div", "count");
   const lock = el("div", "lockpill");
-  const teams = el("div", "lockpill");
+  // Holdvælger: klik (eller tast 2–5) før holdene deles
+  const teams = el("div", "teampick");
+  teams.append(el("span", null, "👥 Hold"));
+  const tbtns = Array.from({ length: (s.teamsMax || 5) - 1 }, (_, i) => {
+    const n = i + 2, b = el("button", "tbtn", String(n));
+    b.addEventListener("click", () => { b.blur(); app.cmd?.({ type: "setTeams", n }); });
+    teams.append(b);
+    return b;
+  });
   meta.append(count, teams, lock);
   const names = el("div", "names");
   right.append(h, meta, names);
@@ -118,7 +126,7 @@ function lobby(s, root, app) {
     const n = s.players.length;
     count.textContent = n === 0 ? "Venter på de første NPC'er…" : `${n} ${n === 1 ? "nisse" : "nisser"} online`;
     lock.textContent = s.lobbyLocked ? "🔒 Låst" : "🔓 Åben";
-    teams.textContent = `👥 ${s.teamsPlanned ?? "?"} hold${s.teamsChosen ? "" : " (auto)"} · tast 2–${s.teamsMax ?? 5}`;
+    tbtns.forEach((b, i) => b.classList.toggle("on", i + 2 === s.teamsWanted));
     lock.classList.toggle("locked", !!s.lobbyLocked);
     const ids = new Set(s.players.map((p) => p.id));
     for (const [id, node] of nodes) {

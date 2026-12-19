@@ -86,8 +86,13 @@ body {
 .deploy { font-size: 66px; line-height: 1.05; }
 .lmeta { display: flex; align-items: center; gap: 20px; }
 .count { font-size: 44px; font-weight: 700; }
-.lockpill { font-size: 28px; padding: 6px 18px; border-radius: 30px; background: #ffffff14; }
+.lockpill { font-size: 28px; padding: 6px 18px; border-radius: 30px; background: #ffffff14; white-space: nowrap; flex: none; }
 .lockpill.locked { background: var(--red); color: #fff; }
+.teampick { display: flex; align-items: center; gap: 6px; font-size: 28px; padding: 6px 8px 6px 18px; border-radius: 30px; background: #ffffff14; white-space: nowrap; flex: none; }
+.teampick span { margin-right: 6px; }
+.tbtn { width: 52px; height: 44px; border: 0; border-radius: 22px; background: transparent; color: var(--ink); font: 700 28px var(--font-fun); cursor: pointer; }
+.tbtn:hover { background: #ffffff22; }
+.tbtn.on { background: var(--gold); color: var(--night); }
 .names { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 16px; font-size: 36px; } /* fitText skrumper alle kugler, til navnene er der */
 .bauble { padding: .28em .72em; border-radius: 999px; font-size: 1em; font-weight: 700; color: #fff; max-width: 13.3em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   background: radial-gradient(circle at 30% 25%, #ffffff88 0, transparent 22%), var(--c); box-shadow: inset -6px -8px 14px #0005; text-shadow: 0 2px 4px #0007; }
