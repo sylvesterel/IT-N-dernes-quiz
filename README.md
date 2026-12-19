@@ -80,7 +80,9 @@ Med navngiven tunnel kan storskærmen få sit eget lukkede hostname, mens spille
 2. Zero Trust → Access → Applications → Self-hosted på **kun** `quiz-host.<domæne>`, med en policy der kun tillader dig (fx din e-mail). Kopiér "Application Audience (AUD) Tag".
 3. I `.env`: `HOST_HOSTNAME=quiz-host.<domæne>`, `CF_ACCESS_TEAM=<team>` (fra `<team>.cloudflareaccess.com`) og `CF_ACCESS_AUD=<AUD-tag>`.
 
-Serveren tjekker selv Access-tokenet (JWT) på hver forespørgsel, så storskærmen er lukket, selv hvis Access-appen er sat forkert op. `localhost:3001` virker som før. `spotify-helper.js` på Mac'en kræver stadig SSH-tunnelen.
+Serveren tjekker selv Access-tokenet (JWT) på hver forespørgsel, så storskærmen er lukket, selv hvis Access-appen er sat forkert op. `localhost:3001` virker som før.
+
+`spotify-helper.js` på Mac'en kan nå storskærmen uden SSH med et Access **service token** (Zero Trust → Access → Service Auth), der er tilføjet Access-appen som en `Service Auth`-policy. Læg i Mac'ens `.env`: `QUIZ_HOST_URL=https://quiz-host.<domæne>`, `CF_ACCESS_CLIENT_ID=…` og `CF_ACCESS_CLIENT_SECRET=…`, og kør `node spotify-helper.js`.
 
 QR-koden viser altid den aktuelle tunneladresse. Hvis `cloudflared` genstarter og får en ny adresse, opdaterer storskærmen selv QR-koden inden for få sekunder. Telefoner, der allerede er med, skal så scanne igen. De får deres plads tilbage, fordi deres token ligger i browseren.
 

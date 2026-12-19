@@ -7,7 +7,8 @@
 //   node spotify-helper.js           følger storskærmen: ny sang → afspil nummer N, stilling/intro/finale → pause
 //
 // Spillelisten tages fra SPOTIFY_PLAYLIST i .env (link eller spotify:playlist:…), eller --playlist <link>.
-// Storskærmen nås på --host (default http://localhost:3001, også via ssh -L).
+// Storskærmen nås på --host eller QUIZ_HOST_URL (default http://localhost:3001, også via ssh -L).
+// Bag Cloudflare Access: sæt CF_ACCESS_CLIENT_ID/CF_ACCESS_CLIENT_SECRET (service token) i .env, så kræves ingen SSH.
 import { execFile } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
@@ -17,7 +18,7 @@ import { io } from "socket.io-client";
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 try { process.loadEnvFile(path.join(ROOT, ".env")); } catch {}
 const arg = (n, d) => { const i = process.argv.indexOf(`--${n}`); return i === -1 ? d : process.argv[i + 1] ?? true; };
-const HOST = arg("host", "http://localhost:3001");
+const HOST = arg("host", process.env.QUIZ_HOST_URL || "http://localhost:3001");
 const CACHE = path.join(ROOT, "data", "spotify-tracks.json");
 
 const raw = String(arg("playlist", process.env.SPOTIFY_PLAYLIST || ""));
@@ -148,7 +149,9 @@ setInterval(() => run(async () => {
   if (out && out !== ids[want - 1]) { await tell("pause"); console.log(`⏸  nummer ${want} er slut, pauser`); }
 }), 2000);
 
-const sock = io(HOST, { extraHeaders: { origin: HOST }, transports: ["websocket"] });
+const { CF_ACCESS_CLIENT_ID: cid, CF_ACCESS_CLIENT_SECRET: csec } = process.env;
+const access = cid && csec ? { "CF-Access-Client-Id": cid, "CF-Access-Client-Secret": csec } : {};
+const sock = io(HOST, { extraHeaders: { origin: HOST, ...access }, transports: ["websocket"] });
 sock.on("connect", () => console.log(`Forbundet til storskærmen på ${HOST}. Ctrl+C stopper.`));
 sock.on("connect_error", (e) => console.error("Kan ikke nå storskærmen:", e.message));
 sock.on("state", (s) => run(() => apply(slot(s))));
