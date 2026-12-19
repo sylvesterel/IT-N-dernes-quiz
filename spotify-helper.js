@@ -49,7 +49,7 @@ if (arg("learn", false)) {
     play track "${PLAYLIST}"
     delay 2
     set ids to ""
-    repeat ${n + 1} times
+    repeat ${n + 2} times
       set ids to ids & (id of current track) & tab & (name of current track) & linefeed
       next track
       delay 0.8
@@ -58,7 +58,8 @@ if (arg("learn", false)) {
     set repeating to false
     set sound volume to v
     return ids`);
-  // n+1 numre: sidste er finalesangen, hvis spillelisten har den. Har den kun n, løber listen rundt (dublet fjernes).
+  // n+2 numre: spillelisten er [ventemusik?] + quizzens n sange + [We Are The Champions?]. Den løber rundt (repeat),
+  // så dubletter fjernes, og efter drejningen ligger ekstranumrene til sidst: [Champions?, ventemusik?].
   const seen = new Set();
   const rows = out.split("\n").filter((l) => l.trim()).map((l) => l.split("\t")).filter(([id]) => !seen.has(id) && seen.add(id));
   const norm = (s) => String(s).toLowerCase().normalize("NFD").replace(/[^a-z0-9]/g, "").slice(0, 5);
@@ -85,10 +86,13 @@ if (arg("learn", false)) {
     set player position to 0
     set sound volume to v`);
   fs.mkdirSync(path.dirname(CACHE), { recursive: true });
-  const finale = extra[0] && /champions/i.test(extra[0][1]) ? extra[0][0].trim() : null;
-  if (extra[0] && !finale) console.error(`⚠️  Nr. ${n + 1} på spillelisten er "${extra[0][1]}", ikke We Are The Champions. Ingen finalesang.`);
-  fs.writeFileSync(CACHE, JSON.stringify({ playlist: PLAYLIST, ids, finale }, null, 2));
-  console.log(`✓ ${n} numre gemt i data/spotify-tracks.json${finale ? ` + finalesang (nr. ${n + 1})` : " (ingen finalesang)"}. Spotify står klar på nummer 1 (pause).`);
+  const fin = extra.find(([, name]) => /champions/i.test(name));
+  const wait = extra.findLast(([, name]) => !/champions/i.test(name)); // ligger lige før quizzens sang 1 (nr. 1 på spillelisten)
+  if (extra.length > 2) console.error(`⚠️  Spillelisten har ${extra.length} ekstra numre; jeg forventer højst ventemusik først og We Are The Champions sidst.`);
+  const finale = fin ? fin[0].trim() : null, lobby = wait ? wait[0].trim() : null;
+  fs.writeFileSync(CACHE, JSON.stringify({ playlist: PLAYLIST, ids, finale, lobby }, null, 2));
+  console.log(`✓ ${n} quiznumre gemt i data/spotify-tracks.json · ventemusik: ${lobby ? "ja (nr. 1)" : "nej"} · finalesang: ${finale ? "ja (sidst)" : "nej"}.`);
+  console.log("Spotify står klar på quizzens første sang (pause).");
   console.log("Start nu: node spotify-helper.js");
   process.exit(0);
 }
@@ -98,7 +102,10 @@ let cache;
 try { cache = JSON.parse(fs.readFileSync(CACHE, "utf8")); } catch {}
 if (!cache || cache.playlist !== PLAYLIST) { console.error("Kør først: node spotify-helper.js --learn"); process.exit(1); }
 const ids = cache.ids;
-const nav = cache.finale ? [...ids, cache.finale] : ids; // finalesangen ligger sidst på spillelisten
+// Spillelistens rækkefølge: [ventemusik] + quizzens sange + [finalesang]. Slot-numre er pladser i nav (1-baseret).
+const nav = [...(cache.lobby ? [cache.lobby] : []), ...ids, ...(cache.finale ? [cache.finale] : [])];
+const OFF = cache.lobby ? 1 : 0;
+const LOBBY = cache.lobby ? 1 : null;
 const FIN = cache.finale ? nav.length : null;
 // Finalen (scenes.js final()): vinderen på barometeret ved 9,6 s, barometeret er væk ved 12,5 s, så falder podiet ind
 // 3. → 2. → 1. (0,25 s pause + 0,55 s fald hver). Nr. 1 lander ≈ 12,25 + 0,8 × pladser (højst 3) s efter start:
@@ -113,9 +120,10 @@ function slot(s) {
   const st = s?.step;
   if (!st || s.ended) return null;
   if (st.type === "final") return FIN; // We Are The Champions (eller pause, hvis spillelisten ikke har den)
-  if (st.type !== "q") return null; // lobby, hold, intro, stilling
+  if (["lobby", "teams", "captains"].includes(st.type)) return LOBBY; // ventemusik, til spillet går i gang
+  if (st.type !== "q") return null; // intro, stilling
   const before = (s.flow || []).filter((f) => f.kind === "task" && f.round && f.round < st.round).length;
-  return before + st.song;
+  return OFF + before + st.song;
 }
 
 let want = null;        // nummer der skal spille nu (eller null)
@@ -190,6 +198,7 @@ async function apply(next) {
 setInterval(() => run(async () => {
   if (want == null || !(await running())) return;
   const out = await tell(`if player state is playing then return id of current track\nreturn ""`);
+  if (out && out !== nav[want - 1] && want === LOBBY) { want = null; await apply(LOBBY); return; } // ventemusikken forfra
   if (out && out !== nav[want - 1]) { await tell("pause"); console.log(`⏸  nummer ${want} er slut, pauser`); }
 }), 2000);
 

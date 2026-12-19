@@ -144,7 +144,7 @@ Spørgsmål lukker og afslører automatisk, når tiden er gået (45 s i runde 1,
 Et lille script på **din Mac** (hvor Spotify-appen kører) følger storskærmen og styrer Spotify-appen lokalt med AppleScript. Det bruger hverken Spotifys API, SDK eller embed, og quiz-appen kender intet til det.
 
 - Når en ny sang vises, afspiller scriptet præcis nummer N på spillelisten. Går du tilbage med `←`, rammer det stadig det rigtige nummer.
-- Ved stilling, intro og lobby sætter det på pause.
+- Ventemusik: ligger der et ekstra nummer **først** på spillelisten (før quizzens sang 1), spiller det i lobbyen, under holddelingen og kaptajnvalget og startes forfra, hvis det slutter. Ved intro og stilling sætter scriptet på pause.
 - Finalen: ligger **We Are The Champions** som sidste nummer på spillelisten (efter quizzens sange), starter scriptet den, så den står præcis på 0:33, når nr. 1 lander på podiet. Tidspunktet afhænger af antal hold (2 hold ≈ 13,9 s, 3+ hold ≈ 14,6 s efter finalens start). Kalibrér med `--finale-hit <sek>` (fast tidspunkt), `--finale-at <sek>` (sted i sangen) og `--finale-lead <sek>` (Spotifys forsinkelse, standard 0,3).
 - Glider Spotify videre til næste nummer, mens I stadig er på samme sang, sætter scriptet på pause.
 - Terminalen viser kun numrenes plads, aldrig titler, så den kan godt ses på projektoren.

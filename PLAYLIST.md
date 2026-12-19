@@ -1,5 +1,7 @@
 # Spilleliste
 
+**Nr. 1 er ventemusik** (elevatorsang til lobbyen); quizzens sange nedenfor er derfor nr. 2–24 på Spotify, og We Are The Champions er sidst.
+
 Lav **én** Spotify-spilleliste med præcis disse numre i denne rækkefølge. Brug originaludgivelsen (ikke remaster, live eller remix). Slå shuffle, crossfade, automix og autoplay fra. Se README.
 
 ## Runde 1: Hint fra semesteret (årstal + pensum-hint)
