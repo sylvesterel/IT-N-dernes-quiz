@@ -44,10 +44,15 @@ const $ = (s) => document.querySelector(s);
 const view = $("#view");
 
 // ---- tokens
+// localStorage kan kaste eller være null (Safari "Bloker alle cookies", nogle in-app-browsere): så lever token i URL'ens #t=,
+// så en genindlæsning af fanen stadig er samme spiller. store() returnerer null ved fejl.
+const store = (op, k, v) => { try { return localStorage[op](k, v); } catch { return null; } };
 const params = new URLSearchParams(location.search);
-if (params.get("k")) localStorage.setItem("jq.k", params.get("k"));
-const joinKey = localStorage.getItem("jq.k") || "";
-let token = localStorage.getItem("jq.token");
+if (params.get("k")) store("setItem", "jq.k", params.get("k"));
+const joinKey = params.get("k") || store("getItem", "jq.k") || "";
+let token = store("getItem", "jq.token") || new URLSearchParams(location.hash.slice(1)).get("t");
+// AbortSignal.timeout findes først fra iOS 16; uden timeout kan en hængende fetch blokere polling for altid.
+const timeout = (ms) => { const c = new AbortController(); setTimeout(() => c.abort(), ms); return c.signal; };
 
 // ---- lokal tilstand
 let S = null;            // seneste spillervisning
@@ -100,7 +105,7 @@ async function api(path, body) {
     method: body ? "POST" : "GET", cache: "no-store",
     headers: { "content-type": "application/json", "x-player-token": token || "" },
     body: body ? JSON.stringify(body) : undefined,
-    signal: AbortSignal.timeout?.(10000), // dårligt mobilnet: hellere en fejl end en evig "Sender…"
+    signal: timeout(10000), // dårligt mobilnet: hellere en fejl end en evig "Sender…"
   });
   if (res.status === 410) { ended = true; stop(); render(); throw new Error("ended"); }
   if (res.status === 401 && token) { lostToken(); throw new Error("unknown"); }
@@ -123,7 +128,8 @@ function stop() {
 function lostToken() {
   if (S) kicked = true;
   token = null; S = null;
-  localStorage.removeItem("jq.token");
+  store("removeItem", "jq.token");
+  if (location.hash) history.replaceState(null, "", location.pathname + location.search);
   stop();
   render();
 }
@@ -642,11 +648,12 @@ async function join() {
   if (!name || name.length > 20) { joinErr = ERR.name; render(); return; }
   joinBusy = true; joinErr = ""; render();
   try {
-    const res = await fetch("/api/join", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ k: joinKey, name }), signal: AbortSignal.timeout?.(10000) });
+    const res = await fetch("/api/join", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ k: joinKey, name }), signal: timeout(10000) });
     if (res.status === 410) { ended = true; return; }
     const data = await res.json().catch(() => ({}));
     if (!res.ok) { joinErr = ERR[data.error] || "Noget gik galt. Prøv igen."; return; }
-    token = data.token; localStorage.setItem("jq.token", token); kicked = false;
+    token = data.token; kicked = false;
+    if (store("setItem", "jq.token", token) === null) history.replaceState(null, "", "#t=" + token); // intet lager: token i fanens URL
     buzz([50, 30, 50]);
     connect();
     apply(data.state);

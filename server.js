@@ -218,6 +218,8 @@ const hserver = http.createServer(happ);
 
 const pio = new Server(pserver, {
   serveClient: true, maxHttpBufferSize: 1e4,
+  // Død forbindelse (wifi→4G, skærmlås) opdages på ≤20 s i stedet for standardens 45 s, så ingen kaptajn misser et spørgsmål.
+  pingInterval: 10000, pingTimeout: 10000,
   // Browsere sender Origin ved WebSocket/cross-origin; uden Origin = same-origin polling eller ikke-browser.
   allowRequest: (req, cb) => cb(null, !ended() && (!req.headers.origin || originHost(req.headers.origin) === req.headers.host)),
 });

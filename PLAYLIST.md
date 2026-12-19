@@ -41,3 +41,11 @@ Lav **én** Spotify-spilleliste med præcis disse numre i denne rækkefølge. Br
 | 23 | Benny Jamz, Gilli & Kesi feat. B.O.C | Ibiza | 2021 |
 
 Årstal: runde 1 tjekket mod to kilder (se content/HINTS.md); runde 3 = første single-udgivelse ifølge Gillis diskografi på dansk Wikipedia.
+
+## Finale
+
+| # | Kunstner | Sang |
+|---|---|---|
+| 24 | Queen | We Are The Champions |
+
+Spilles af `spotify-helper.js` i finalen, så 0:33 rammer, når nr. 1 lander på podiet.

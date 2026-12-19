@@ -13,7 +13,7 @@ Live-quiz til julefrokosten på IT-Arkitektur, 3. semester. Storskærmen kører 
 |---|---|---|
 | 1. Hint fra semesteret | 8 danske klassikere. Gæt året (4 muligheder). Hint fra pensum står på storskærmen (et regnestykke, der giver året). 400 + op til 600 for fart. | 45 s |
 | 2. Hemmelig: Branco speed-runden | 5 fun facts (BABA BUSINESS, 2, 2 DELUXE, 3 og 3 DELUXE). Spørgsmålet alene i 5 s, svarene præsenteres ét ad gangen, så 45 s til at svare. 300 + op til 700, falder hurtigst i starten. | 45 s |
-| 3. Hemmelig: Gilli-runden | 10 Gilli-sange. Kaptajnen taster hele årstallet. 1000/500/250 for præcist/±1/±2 år, fart op til 300 inden for ±1. Ingen svar giver et automatisk svar helt ved siden af. | 15 s |
+| 3. Hemmelig: Gilli-runden | 10 Gilli-sange. Kaptajnen taster hele årstallet. 1000/500/250 for præcist/±1/±2 år, fart op til 300 inden for ±1. Ingen svar giver et automatisk svar helt ved siden af. | 20 s |
 
 Runde 2 og 3 er hemmelige: de vises som "???" i fremdriften og nævnes ingen steder, før deres intro afslører dem.
 
@@ -124,7 +124,7 @@ Pas på:
 - `←` på holdskærmen går tilbage til lobbyen. Næste `Space` deler så holdene **forfra**.
 - Svar kan ikke sendes, mens timeren er sat på pause.
 
-Spørgsmål lukker og afslører automatisk, når tiden er gået (45 s i runde 1, 45 s i runde 2 og 15 s i runde 3), eller med det samme, når alle hold har svaret. Næste sang starter først, når du trykker. Virker det automatiske ikke, kan du altid selv gå frem og tilbage.
+Spørgsmål lukker og afslører automatisk, når tiden er gået (45 s i runde 1, 45 s i runde 2 og 20 s i runde 3), eller med det samme, når alle hold har svaret. Næste sang starter først, når du trykker. Virker det automatiske ikke, kan du altid selv gå frem og tilbage.
 
 ### Hvis noget går galt
 
@@ -144,7 +144,8 @@ Spørgsmål lukker og afslører automatisk, når tiden er gået (45 s i runde 1,
 Et lille script på **din Mac** (hvor Spotify-appen kører) følger storskærmen og styrer Spotify-appen lokalt med AppleScript. Det bruger hverken Spotifys API, SDK eller embed, og quiz-appen kender intet til det.
 
 - Når en ny sang vises, afspiller scriptet præcis nummer N på spillelisten. Går du tilbage med `←`, rammer det stadig det rigtige nummer.
-- Ved stilling, intro, finale og lobby sætter det på pause.
+- Ved stilling, intro og lobby sætter det på pause.
+- Finalen: ligger **We Are The Champions** som sidste nummer på spillelisten (efter quizzens sange), starter scriptet den, så den står præcis på 0:33, når nr. 1 lander på podiet. Tidspunktet afhænger af antal hold (2 hold ≈ 13,9 s, 3+ hold ≈ 14,6 s efter finalens start). Kalibrér med `--finale-hit <sek>` (fast tidspunkt), `--finale-at <sek>` (sted i sangen) og `--finale-lead <sek>` (Spotifys forsinkelse, standard 0,3).
 - Glider Spotify videre til næste nummer, mens I stadig er på samme sang, sætter scriptet på pause.
 - Terminalen viser kun numrenes plads, aldrig titler, så den kan godt ses på projektoren.
 

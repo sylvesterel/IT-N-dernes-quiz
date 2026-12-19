@@ -49,7 +49,7 @@ if (arg("learn", false)) {
     play track "${PLAYLIST}"
     delay 2
     set ids to ""
-    repeat ${n} times
+    repeat ${n + 1} times
       set ids to ids & (id of current track) & tab & (name of current track) & linefeed
       next track
       delay 0.8
@@ -58,10 +58,13 @@ if (arg("learn", false)) {
     set repeating to false
     set sound volume to v
     return ids`);
-  const rows = out.split("\n").filter((l) => l.trim()).map((l) => l.split("\t"));
+  // n+1 numre: sidste er finalesangen, hvis spillelisten har den. Har den kun n, løber listen rundt (dublet fjernes).
+  const seen = new Set();
+  const rows = out.split("\n").filter((l) => l.trim()).map((l) => l.split("\t")).filter(([id]) => !seen.has(id) && seen.add(id));
   const norm = (s) => String(s).toLowerCase().normalize("NFD").replace(/[^a-z0-9]/g, "").slice(0, 5);
   const start = rows.findIndex(([, name]) => norm(name) === norm(songs[0].title));
   const got = start < 0 ? rows : [...rows.slice(start), ...rows.slice(0, start)];
+  const extra = got.length > n ? got.splice(n) : [];
   const ids = got.map(([id]) => id.trim());
   const bad = ids.filter((id) => !/^spotify:track:[A-Za-z0-9]+$/.test(id));
   if (start < 0 || ids.length !== n || bad.length || new Set(ids).size !== n) {
@@ -82,8 +85,10 @@ if (arg("learn", false)) {
     set player position to 0
     set sound volume to v`);
   fs.mkdirSync(path.dirname(CACHE), { recursive: true });
-  fs.writeFileSync(CACHE, JSON.stringify({ playlist: PLAYLIST, ids }, null, 2));
-  console.log(`✓ ${n} numre gemt i data/spotify-tracks.json. Spotify står klar på nummer 1 (pause).`);
+  const finale = extra[0] && /champions/i.test(extra[0][1]) ? extra[0][0].trim() : null;
+  if (extra[0] && !finale) console.error(`⚠️  Nr. ${n + 1} på spillelisten er "${extra[0][1]}", ikke We Are The Champions. Ingen finalesang.`);
+  fs.writeFileSync(CACHE, JSON.stringify({ playlist: PLAYLIST, ids, finale }, null, 2));
+  console.log(`✓ ${n} numre gemt i data/spotify-tracks.json${finale ? ` + finalesang (nr. ${n + 1})` : " (ingen finalesang)"}. Spotify står klar på nummer 1 (pause).`);
   console.log("Start nu: node spotify-helper.js");
   process.exit(0);
 }
@@ -93,12 +98,22 @@ let cache;
 try { cache = JSON.parse(fs.readFileSync(CACHE, "utf8")); } catch {}
 if (!cache || cache.playlist !== PLAYLIST) { console.error("Kør først: node spotify-helper.js --learn"); process.exit(1); }
 const ids = cache.ids;
+const nav = cache.finale ? [...ids, cache.finale] : ids; // finalesangen ligger sidst på spillelisten
+const FIN = cache.finale ? nav.length : null;
+// Finalen (scenes.js final()): vinderen på barometeret ved 9,6 s, barometeret er væk ved 12,5 s, så falder podiet ind
+// 3. → 2. → 1. (0,25 s pause + 0,55 s fald hver). Nr. 1 lander ≈ 12,25 + 0,8 × pladser (højst 3) s efter start:
+// målt i Chrome 19/12: 2 hold ≈ 13,9–14,1 s, 3+ hold ≈ 14,5–14,8 s. Sangen startes, så den står på FINALE_AT s præcis dér.
+// LEAD = Spotifys opstartsforsinkelse. Kalibrér med --finale-hit (fast sekundtal) og --finale-lead.
+const hitAt = (teams) => Number(arg("finale-hit", 12.25 + 0.8 * Math.min(3, Math.max(1, teams))));
+const FINALE_AT = Number(arg("finale-at", 33)), LEAD = Number(arg("finale-lead", 0.3));
+let lastState = { stepMs: 0, at: Date.now(), teams: 3 };
 
 // Hvilket nummer (1-baseret) skal spille på dette trin? null = pause.
 function slot(s) {
   const st = s?.step;
   if (!st || s.ended) return null;
-  if (st.type !== "q") return null; // lobby, hold, intro, stilling, finale
+  if (st.type === "final") return FIN; // We Are The Champions (eller pause, hvis spillelisten ikke har den)
+  if (st.type !== "q") return null; // lobby, hold, intro, stilling
   const before = (s.flow || []).filter((f) => f.kind === "task" && f.round && f.round < st.round).length;
   return before + st.song;
 }
@@ -117,9 +132,10 @@ async function apply(next) {
     if (prev != null) { await tell("pause"); console.log("⏸  pause"); }
     return;
   }
-  if (!ids[next - 1]) return console.error(`Intet nummer ${next} i spillelisten`);
+  if (!nav[next - 1]) return console.error(`Intet nummer ${next} i spillelisten`);
   // Gå til nummer N i den aktuelle spilleliste med next/previous (lydløst), så Spotify aldrig kommer i front.
-  const list = ids.map((id) => `"${id}"`).join(", ");
+  const list = nav.map((id) => `"${id}"`).join(", ");
+  const fin = next === FIN;
   const res = await tell(`
     set ids to {${list}}
     set v to sound volume
@@ -145,12 +161,22 @@ async function apply(next) {
       set player position to 0
       set sound volume to v
       if id of current track is not item ${next} of ids then return "miss"
-      play
+      ${fin ? "" : "play"}
       return "ok"
     on error
       set sound volume to v
       return "udenfor"
     end try`);
+  if (res === "ok" && fin) {
+    // Spol, så sangen rammer FINALE_AT, når nr. 1 vises. Er vi tidligt på den, ventes der, og sangen starter fra 0:00.
+    const elapsed = (lastState.stepMs + Date.now() - lastState.at) / 1000;
+    const pos = FINALE_AT - (hitAt(lastState.teams) - elapsed) + LEAD;
+    if (pos < 0) await new Promise((r) => setTimeout(r, -pos * 1000));
+    if (want !== FIN) return; // værten gik videre imens
+    await tell(`set player position to ${Math.max(0, pos).toFixed(2)}\nplay`);
+    lastWarn = null;
+    return console.log(`▶  finale (fra ${Math.max(0, pos).toFixed(1)} s)`);
+  }
   if (res === "ok") { lastWarn = null; return console.log(`▶  nummer ${next}`); } // aldrig titel: terminalen kan ses på projektoren
   want = null; // prøv igen ved næste state
   if (res === lastWarn) return; // skriv kun advarslen én gang
@@ -164,7 +190,7 @@ async function apply(next) {
 setInterval(() => run(async () => {
   if (want == null || !(await running())) return;
   const out = await tell(`if player state is playing then return id of current track\nreturn ""`);
-  if (out && out !== ids[want - 1]) { await tell("pause"); console.log(`⏸  nummer ${want} er slut, pauser`); }
+  if (out && out !== nav[want - 1]) { await tell("pause"); console.log(`⏸  nummer ${want} er slut, pauser`); }
 }), 2000);
 
 const { CF_ACCESS_CLIENT_ID: cid, CF_ACCESS_CLIENT_SECRET: csec } = process.env;
@@ -172,4 +198,4 @@ const access = cid && csec ? { "CF-Access-Client-Id": cid, "CF-Access-Client-Sec
 const sock = io(HOST, { extraHeaders: { origin: HOST, ...access }, transports: ["websocket"] });
 sock.on("connect", () => console.log(`Forbundet til storskærmen på ${HOST}. Ctrl+C stopper.`));
 sock.on("connect_error", (e) => console.error("Kan ikke nå storskærmen:", e.message));
-sock.on("state", (s) => run(() => apply(slot(s))));
+sock.on("state", (s) => { lastState = { stepMs: s.stepMs ?? 0, at: Date.now(), teams: s.final?.podium?.length ?? s.teams?.length ?? 3 }; run(() => apply(slot(s))); });

@@ -94,7 +94,7 @@
           "universe": "bpmn",
           "hint": {
             "topic": "business",
-            "text": "En XOR-gateway har flere udgående veje. Hvor mange af dem følger tokenet? 2007 + antallet.",
+            "text": "Hvor mange udgående veje vælger en XOR-gateway i BPMN? 2007 + antallet.",
             "source": "5. BPMN intro 1.pdf, slide 29 (exclusive gateway: præcis én vej vælges)"
           }
         },
@@ -266,7 +266,7 @@
       "type": "year",
       "title": "GILLI-RUNDEN",
       "subtitle": "Dansk Kulturarv i rapform",
-      "seconds": 15,
+      "seconds": 20,
       "minYear": 2010,
       "maxYear": 2026,
       "scoring": [
